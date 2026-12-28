@@ -1,0 +1,30 @@
+{
+  "name": "@nutritrack/weight-engine",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone TypeScript weight-trend estimation engine. Phase 2: synthetic population simulator. No app, network, or I/O.",
+  "license": "UNLICENSED",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "tsx --test tests/*/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "example": "tsx examples/simulate-person.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

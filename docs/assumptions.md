@@ -1,0 +1,51 @@
+# Assumptions (Phase 2)
+
+This engine is a **standalone** Node TypeScript library. It does not import
+NutriTrack, Expo, React Native, Supabase, Vercel, databases, env vars, or AI
+SDKs. It runs entirely offline. Public functions are deterministic given their
+arguments and an explicit RNG seed.
+
+## Physics (simulator)
+
+- Daily energy imbalance is true metabolizable intake minus true TEE.
+- Tissue energy densities are **9,400 kcal/kg fat** and **1,800 kcal/kg lean**
+  (Hall / Forbes order). **Not** 7,700 kcal/kg.
+- Fat vs lean partition uses Forbes \(p = 10.4 / (10.4 + \mathrm{FM})\).
+- Scale weight is tissue + glycogen + bound water (~3 g/g glycogen) +
+  extracellular water + GI contents + measurement noise.
+- BMR is Mifflin–St Jeor on **tissue** mass, used to scale a true-maintenance
+  knob as mass changes. App TDEE is a prior, not truth.
+- Adaptive thermogenesis is a slow first-order pull of TEE toward a deficit.
+- Morning protocol: snapshot, emit observation, then apply that day's energy.
+  The last day's intake has no following morning in the returned series.
+- Empty intake logs are `null` + `intakeQuality: "empty"`, never 0 kcal.
+
+## Baselines vs engine
+
+NutriTrack linear goal-path, first–last delta, and 7,700 kcal/kg live only in
+`src/baselines/` as formula copies (full predictors still Phase 6 stubs). The
+simulator must not call those densities or the linear path as process physics.
+See [baselines-vs-engine.md](baselines-vs-engine.md).
+
+## Seeds and leakage
+
+Development, parameter selection, validation, and held-out evaluation use
+**disjoint seed namespaces**. Hold-out scenarios are not the tuning bar.
+See [seeds.md](seeds.md).
+
+## Estimator (not in Phase 2)
+
+The EKF / state-space filter is Phase 3. Identifiability fixtures exist now so
+an estimator cannot later claim a precise TDEE from systematically
+under-reported intake. See [identifiability.md](identifiability.md).
+
+## Dates
+
+Civil `YYYY-MM-DD` with UTC day arithmetic. NutriTrack local-midnight `Date`
+helpers are not copied.
+
+## Policy that is not physics
+
+Calorie floors (1,200 / 1,500 kcal) and exercise-suggestion minutes are app
+policy. Floors are not enforced unless a scenario sets that intake. Exercise
+kcal are not added on top of TDEE (would double-count the activity factor).
