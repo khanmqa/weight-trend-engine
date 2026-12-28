@@ -34,11 +34,15 @@ Development, parameter selection, validation, and held-out evaluation use
 **disjoint seed namespaces**. Hold-out scenarios are not the tuning bar.
 See [seeds.md](seeds.md).
 
-## Estimator (not in this phase)
+## Estimator (Phase 4)
 
-The EKF / state-space filter is still a stub. Identifiability fixtures and the
-7700 baseline both report `insufficient` on systematically under-reported
-intake rather than a precise TDEE. See [identifiability.md](identifiability.md).
+EKF over `[FM, FFM, G, E, b, β]`. Tissue (FM+FFM) is the goal quantity; scale
+includes glycogen/water/GI. Maintenance is emitted only when identifiable.
+Under-report and sparse weigh-ins set `insufficient` and leave
+`impliedMaintenanceKcal` null. The filter never reads simulator ground truth.
+Q/R are documented a priori constants, not a held-out fit. See
+[phase4-estimator.md](phase4-estimator.md) and
+[identifiability.md](identifiability.md).
 
 ## Dates
 

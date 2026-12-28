@@ -6,6 +6,7 @@ Offline, seed-driven scripts. No network.
 npx tsx examples/simulate-person.ts
 npx tsx examples/under-report-identifiability.ts
 npx tsx examples/baseline-benchmark.ts
+npx tsx examples/estimator-benchmark.ts
 ```
 
 They import the public API from `src/index.ts`. Use `namespacedSeed` so example

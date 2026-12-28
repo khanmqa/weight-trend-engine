@@ -5,19 +5,19 @@ It does not depend on NutriTrack, Expo, React, Supabase, Vercel, HTTP, env
 vars, databases, or AI SDKs. Public API is plain objects in, plain objects out.
 Entirely offline and deterministic given inputs + seed.
 
-**Phase 3 (this release):** baseline predictors on the observation interface,
-scored against the Phase 2 simulator on development / validation / held-out
-seeds. Kalman / EKF is **not** implemented.
+**Phase 4 (this release):** extended Kalman filter over tissue vs scale
+compartments. Compared with Phase 3 baselines on development / validation /
+held-out seeds. Forecaster is **not** implemented.
 
 | Module | Status |
 | --- | --- |
 | `simulator` | Implemented (Phase 2) |
 | `baselines` | Implemented (Phase 3): 7700 kcal/kg, 7-day MA, OLS, first–last, linear path |
-| `estimator` | Stub (Kalman / EKF not started) |
-| `forecaster` | Stub |
+| `estimator` | Implemented (Phase 4): EKF + RTS, identifiability flags |
+| `forecaster` | Stub (Phase 5) |
 | `evaluation` | RMSE/MAE + identifiability fixtures; `evaluate()` leaderboard still stub |
 
-Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md), [`docs/phase3-baselines.md`](docs/phase3-baselines.md).
+Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md), [`docs/phase3-baselines.md`](docs/phase3-baselines.md), [`docs/phase4-estimator.md`](docs/phase4-estimator.md).
 
 ## Install and test
 
@@ -27,7 +27,7 @@ Requires Node 20+. No production dependencies.
 npm install
 npm test
 npm run typecheck
-npx tsx examples/baseline-benchmark.ts
+npx tsx examples/estimator-benchmark.ts
 ```
 
 Tests use Node’s built-in runner via `tsx --test tests/*/*.test.ts`.
@@ -56,6 +56,28 @@ series.observations;  // what a baseline or estimator may see (nulls for missing
 
 Tissue energy density is 9,400 kcal/kg fat and 1,800 kcal/kg lean, **not** the
 app’s 7,700 kcal/kg baseline. Empty intake is `null`, never `0`.
+
+## Estimator
+
+```ts
+import { estimate } from "@nutritrack/weight-engine";
+
+const result = estimate(series.observations, {
+  sex: "female",
+  ageYears: 35,
+  heightCm: 165,
+  startWeightKg: 80,
+});
+result.days[0]?.tissueKg;          // FM+FFM, not scale
+result.days[0]?.tissueKgSd;        // posterior SD
+result.impliedMaintenanceKcal;     // null when unidentifiable
+result.identifiability.status;     // "identifiable" | "insufficient"
+result.identifiability.flags;      // underReportedIntake, sparseWeighIns, …
+```
+
+`estimate` never sees `groundTruth`. Under-reported intake and sparse weigh-ins
+refuse a point TDEE. Equations and held-out tables:
+[`docs/phase4-estimator.md`](docs/phase4-estimator.md).
 
 ## Baselines
 

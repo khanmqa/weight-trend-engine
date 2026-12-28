@@ -7,7 +7,6 @@ import {
   BASELINE_PREDICTORS,
   assertNotParameterSelection,
   baselineEvalConfig,
-  estimate,
   namespacedSeed,
   naiveEnergy,
   scoreSeries,
@@ -96,17 +95,21 @@ describe("baseline scores vs simulator", () => {
     assert.ok(ols.rmseScaleKg < fl.rmseScaleKg);
   });
 
-  it("leaves the Kalman estimator unimplemented", () => {
+  it("does not import the Kalman estimator (baselines stay independent)", () => {
     const series = simulatePerson(baselineEvalConfig("development", 1, "normalLogging"));
-    assert.throws(
-      () =>
-        estimate(series.observations, {
+    for (const [name, predictor] of Object.entries(BASELINE_PREDICTORS)) {
+      const fit = predictor({
+        observations: series.observations,
+        priors: {
           sex: "female",
           ageYears: 35,
           heightCm: 165,
           startWeightKg: 80,
-        }),
-      /Phase 3/,
-    );
+          goalKg: 72,
+          rateKgPerWeek: 0.5,
+        },
+      });
+      assert.ok(fit.estimates.length === series.observations.length, name);
+    }
   });
 });

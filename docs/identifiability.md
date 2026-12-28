@@ -1,8 +1,7 @@
 # Identifiability fixtures
 
-The Kalman estimator is **not implemented**. These fixtures exist so neither
-baselines nor a later EKF can quietly invert a biased food log into a precise
-maintenance number.
+These fixtures exist so neither baselines nor the EKF can quietly invert a
+biased food log into a precise maintenance number.
 
 ## Setup
 
@@ -29,12 +28,17 @@ filter):
    point TDEE is a **failure**.
 
 Honest logs (`consistentTracking`) are labeled `identifiable` as a contrast.
-That is not an estimator posterior.
 
 ## Phase 3 baselines
 
 `naiveEnergy` reports `identifiability: "insufficient"` on this fixture (logged
 energy vs Mifflin prior disagree by > 200 kcal/day). Scale-only baselines never
-claim TDEE. A later EKF must also flag expenditure as not identifiable (or
-return intervals that cover truth without collapsing to the under-reported
-implied TDEE). Held-out numbers: [phase3-baselines.md](phase3-baselines.md).
+claim TDEE. Held-out numbers: [phase3-baselines.md](phase3-baselines.md).
+
+## Phase 4 EKF
+
+`estimate(observations, priors)` never sees ground truth. On under-reported
+intake it sets `flags.underReportedIntake` and `impliedMaintenanceKcal = null`.
+Sparse weigh-ins (few points or a ≥7-day gap) set `flags.sparseWeighIns`.
+Posterior SDs stay on the result for intervals. Held-out numbers:
+[phase4-estimator.md](phase4-estimator.md).

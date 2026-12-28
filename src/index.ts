@@ -43,7 +43,22 @@ export {
   simulatePopulation,
 } from "./simulator/index.js";
 
-export { estimate } from "./estimator/index.js";
+export {
+  EKF_NOISE,
+  IDENTIFIABILITY_THRESHOLDS,
+  IX,
+  STATE_DIM,
+  checkIdentifiability,
+  estimate,
+} from "./estimator/index.js";
+export type {
+  EstimateConfig,
+  EstimatorDay,
+  EstimatorResult,
+  EstimatorState,
+  IdentifiabilityFlags,
+  IdentifiabilityReport,
+} from "./estimator/index.js";
 export { forecast } from "./forecaster/index.js";
 export {
   diagnoseLoggedIntakeIdentifiability,
