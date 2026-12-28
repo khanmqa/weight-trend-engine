@@ -59,7 +59,39 @@ export type {
   IdentifiabilityFlags,
   IdentifiabilityReport,
 } from "./estimator/index.js";
-export { forecast } from "./forecaster/index.js";
+export {
+  FORECAST_HORIZON_DAYS,
+  FORECAST_MAX_DAYS,
+  FORECAST_METRIC_LOCAL_SEEDS,
+  FORECAST_METRIC_NAMESPACES,
+  FORECAST_METRIC_SCENARIOS,
+  FORECAST_NOISE,
+  FORECAST_PREFIX_DAYS,
+  IX as FORECAST_IX,
+  NORMAL_QUANTILE,
+  NORMAL_Z,
+  STATE_DIM as FORECAST_STATE_DIM,
+  assertNotParameterSelection as assertForecastNotParameterSelection,
+  describeScenario,
+  forecast,
+  gaussianBands,
+  posteriorFromEstimate,
+  standardNormalCdf,
+} from "./forecaster/index.js";
+export type {
+  DateInterval,
+  ForecastFlags,
+  ForecastIdentifiability,
+  ForecastMetricNamespace,
+  ForecastMetricScenarioName,
+  ForecastPosterior,
+  ForecastResult,
+  ForecastScenario,
+  ForecastState,
+  HittingTimeDistribution,
+  ScenarioDescription,
+  TrajectoryPoint,
+} from "./forecaster/index.js";
 export {
   diagnoseLoggedIntakeIdentifiability,
   evaluate,

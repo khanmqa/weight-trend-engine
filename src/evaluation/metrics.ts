@@ -1,6 +1,7 @@
 /**
- * Point-error metrics. Coverage / calibration / hitting-time remain Phase 5.
+ * Point-error and interval-coverage metrics.
  * Pairwise helpers skip nulls on either side (missing weigh-ins, undefined fits).
+ * `evaluate()` leaderboard remains a later-phase stub.
  */
 
 function pairedErrors(
@@ -40,6 +41,27 @@ export function mae(
   return sum / errors.length;
 }
 
-export function intervalCoverage(): never {
-  throw new Error("evaluation.metrics.intervalCoverage: not implemented (Phase 5)");
+/**
+ * Fraction of paired points with lo ≤ observed ≤ hi.
+ * Skips a triple when any side is null. Null if nothing paired.
+ */
+export function intervalCoverage(
+  lo: readonly (number | null)[],
+  hi: readonly (number | null)[],
+  observed: readonly (number | null)[],
+): number | null {
+  const n = Math.min(lo.length, hi.length, observed.length);
+  let inside = 0;
+  let count = 0;
+  for (let i = 0; i < n; i += 1) {
+    const a = lo[i];
+    const b = hi[i];
+    const o = observed[i];
+    if (a === null || a === undefined || b === null || b === undefined) continue;
+    if (o === null || o === undefined) continue;
+    count += 1;
+    if (o >= a && o <= b) inside += 1;
+  }
+  if (count === 0) return null;
+  return inside / count;
 }

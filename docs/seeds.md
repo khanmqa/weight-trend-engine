@@ -37,8 +37,9 @@ Observation knobs cannot rewrite ground truth.
 | Tuning | `consistentTracking` only (`TUNING_SCENARIOS`) |
 | Hold-out | `underReporting`, `irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError` (`HOLD_OUT_SCENARIOS`) |
 
-Tuning on a hold-out voids that scenario until it is replaced. Phase 3 baseline
-metrics and Phase 4 estimator metrics use `development`, `validation`, and
-`heldOutEvaluation` only — **never** `parameterSelection`. See
-[phase3-baselines.md](phase3-baselines.md) and
-[phase4-estimator.md](phase4-estimator.md).
+Tuning on a hold-out voids that scenario until it is replaced. Phase 3
+baseline metrics, Phase 4 estimator metrics, and Phase 5 forecast metrics
+use `development`, `validation`, and `heldOutEvaluation` only — **never**
+`parameterSelection`. See [phase3-baselines.md](phase3-baselines.md),
+[phase4-estimator.md](phase4-estimator.md), and
+[phase5-forecaster.md](phase5-forecaster.md).

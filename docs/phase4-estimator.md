@@ -185,8 +185,8 @@ leakage.
 
 `parameterSelection` is never used.
 
-## Not in this phase
+## Not in this phase (see later docs)
 
-- Forecaster / hitting-time distribution (Phase 5)
-- `evaluation.evaluate` leaderboard and interval coverage (Phase 5)
+- Forecaster / hitting-time distribution — implemented in [phase5-forecaster.md](phase5-forecaster.md)
+- `evaluation.evaluate` combined leaderboard (later). `intervalCoverage` is implemented.
 - Any Q/R grid on `parameterSelection`

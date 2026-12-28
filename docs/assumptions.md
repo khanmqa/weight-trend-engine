@@ -44,6 +44,15 @@ Q/R are documented a priori constants, not a held-out fit. See
 [phase4-estimator.md](phase4-estimator.md) and
 [identifiability.md](identifiability.md).
 
+## Forecaster (Phase 5)
+
+Open-loop propagation of the last-day EKF posterior under a planned intake
+scenario. Tissue and scale are separate trajectories with 50/80/95 bands.
+Hitting times are **tissue** first-crossings of `goalKg`, with a date
+distribution from the Gaussian tissue marginal. No point goal date when the
+posterior is insufficient or \(P\) is unusable. Does not call the simulator.
+See [phase5-forecaster.md](phase5-forecaster.md).
+
 ## Dates
 
 Civil `YYYY-MM-DD` with UTC day arithmetic. NutriTrack local-midnight `Date`

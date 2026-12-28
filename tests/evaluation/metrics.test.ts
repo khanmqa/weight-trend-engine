@@ -9,8 +9,12 @@ describe("point-error metrics", () => {
     assert.equal(rmse([null], [1]), null);
   });
 
-  it("leaves coverage and evaluate() as Phase 5 stubs", () => {
-    assert.throws(() => evaluate({}, {}), /Phase 5/);
-    assert.throws(() => intervalCoverage(), /Phase 5/);
+  it("computes interval coverage, skipping nulls", () => {
+    assert.equal(intervalCoverage([0, 0, null], [2, 2, 9], [1, 3, 1]), 0.5);
+    assert.equal(intervalCoverage([null], [1], [0]), null);
+  });
+
+  it("leaves evaluate() as a later-phase stub", () => {
+    assert.throws(() => evaluate({}, {}), /Phase 6/);
   });
 });

@@ -42,3 +42,11 @@ intake it sets `flags.underReportedIntake` and `impliedMaintenanceKcal = null`.
 Sparse weigh-ins (few points or a ≥7-day gap) set `flags.sparseWeighIns`.
 Posterior SDs stay on the result for intervals. Held-out numbers:
 [phase4-estimator.md](phase4-estimator.md).
+
+## Phase 5 forecast
+
+`forecast(posterior, scenario)` copies those flags. Under-report and
+ill-conditioned covariance **withhold a point goal date** and still return
+50/80/95 tissue/scale bands (wide default SDs if \(P\) is unusable). Planned
+intake is a control, not a biased log inverted into a date. Held-out numbers:
+[phase5-forecaster.md](phase5-forecaster.md).
