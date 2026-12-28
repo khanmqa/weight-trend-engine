@@ -83,7 +83,11 @@ a fixed seed.
 
 ## Seeds
 
-`mulberry32` with `deriveStreamSeed(seed, stream)`:
+Callers should pass `namespacedSeed(namespace, localSeed)` so development,
+parameter selection, validation, and held-out evaluation cannot share series.
+Details: [seeds.md](seeds.md).
+
+Inside one series, `mulberry32` with `deriveStreamSeed(seed, stream)`:
 
 | Stream | Use |
 | --- | --- |
@@ -114,5 +118,7 @@ variation on start weight, maintenance, intake, and body-fat ratio.
 
 ## Out of scope (this package)
 
-Supabase, Expo, Vercel, HTTP, env vars, AI SDKs, and NutriTrack UI modules.
-Estimator, forecaster, evaluation, and baselines are stubs until later phases.
+Supabase, Expo, Vercel, HTTP, env vars, AI SDKs, databases, and NutriTrack UI
+modules. Estimator and forecaster are stubs (Phases 3–4). Evaluation metrics
+are stubs (Phase 5); identifiability **fixtures** exist now. Baseline
+**predictors** are stubs (Phase 6); NutriTrack formula copies live beside them.

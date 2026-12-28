@@ -5,7 +5,7 @@ import {
   MIN_WEIGHT_KG,
   BASELINE_SODIUM_MG,
 } from "../constants.js";
-import { addIsoDays, assertIsoDate } from "../dates.js";
+import { addIsoDays, assertIsoDate } from "../math.js";
 import {
   assertFinite,
   assertInRange,

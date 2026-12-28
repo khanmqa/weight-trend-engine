@@ -8,7 +8,7 @@ import {
   bmrMifflinStJeor,
   forbesLeanFraction,
   partitionTissueDelta,
-} from "../src/index.js";
+} from "../../src/index.js";
 
 describe("energy constants and identities", () => {
   it("does not use 7700 kcal/kg as tissue density", () => {

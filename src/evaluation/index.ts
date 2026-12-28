@@ -1,3 +1,8 @@
+export { diagnoseLoggedIntakeIdentifiability } from "./identifiability-fixtures.js";
+export type {
+  IdentifiabilityStatus,
+  MaintenanceIdentifiabilityReport,
+} from "./identifiability-fixtures.js";
 export { intervalCoverage, rmse } from "./metrics.js";
 
 /**

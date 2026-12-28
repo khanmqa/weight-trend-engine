@@ -1,0 +1,41 @@
+# Seed namespaces (no leakage)
+
+All stochasticity is seeded. Same namespaced seed ⇒ same series.
+
+## Namespaces
+
+Mix a small local integer with `namespacedSeed(namespace, localSeed)`.
+Namespaces occupy disjoint high 16-bit tags (`SEED_NAMESPACE_TAG`).
+
+| Namespace | Use |
+| --- | --- |
+| `development` | Interactive examples, debugging, docs |
+| `parameterSelection` | Future \(Q\)/\(R\) / hyperparameter grid (Phase 3–5). **Not** for claiming the estimator works |
+| `validation` | Sanity checks while implementing a filter |
+| `heldOutEvaluation` | Metrics that decide “it works”. Disjoint from the three above |
+
+A seed from `parameterSelection` must never be reused as `heldOutEvaluation`.
+`seedNamespaceOf(seed)` recovers the namespace (or `null` for raw untagged seeds).
+
+## RNG streams inside one series
+
+Given a (namespaced) series seed, `deriveStreamSeed` splits:
+
+| Stream | Use |
+| --- | --- |
+| 0 | Process (TEE walk, TEE i.i.d., water shocks) |
+| 1 | Observations (scale noise, missingness, under-report) |
+| 2 | Population variation |
+| 1000+i | Individual `i` in a population |
+
+Observation knobs cannot rewrite ground truth.
+
+## Scenario split
+
+| Set | Presets |
+| --- | --- |
+| Tuning | `consistentTracking` only (`TUNING_SCENARIOS`) |
+| Hold-out | `underReporting`, `irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError` (`HOLD_OUT_SCENARIOS`) |
+
+Tuning on a hold-out voids that scenario until it is replaced. Phase 2 does not
+tune a filter; the split is frozen so later phases cannot mix accidentally.

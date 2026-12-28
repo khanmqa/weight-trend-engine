@@ -1,4 +1,4 @@
-import type { SimulateConfig, SimulatedSeries } from "../src/index.js";
+import type { SimulateConfig, SimulatedSeries } from "../../src/index.js";
 
 export const BASE_PERSON = {
   sex: "female",

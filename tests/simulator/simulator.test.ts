@@ -4,7 +4,7 @@ import {
   KCAL_PER_KG_NAIVE,
   simulatePerson,
   simulatePopulation,
-} from "../src/index.js";
+} from "../../src/index.js";
 import { last, quietConfig, tissueEnergyBalanceResidual } from "./helpers.js";
 
 describe("simulatePerson", () => {

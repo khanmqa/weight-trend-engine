@@ -26,14 +26,16 @@ export const WATER_PER_KG_GLYCOGEN = 3;
 /** Forbes 1987 / Hall partition parameter, kg of fat. */
 export const FORBES_C_KG = 10.4;
 
-/** Mifflin–St Jeor activity multipliers (same scale as NutriTrack priors). */
+/** Mifflin–St Jeor activity multipliers (same keys/scale as NutriTrack priors). */
 export const ACTIVITY_FACTORS = {
   sedentary: 1.2,
   light: 1.375,
   moderate: 1.55,
   active: 1.725,
-  extra: 1.9,
+  very_active: 1.9,
 } as const;
+
+export type ActivityLevel = keyof typeof ACTIVITY_FACTORS;
 
 export const DEFAULT_ACTIVITY_FACTOR = ACTIVITY_FACTORS.moderate;
 
@@ -80,3 +82,64 @@ export const GLYCOGEN_AT_TYPICAL_CARB_PER_LEAN = 0.008;
 
 export const GLYCOGEN_MIN_PER_LEAN = 0.002;
 export const GLYCOGEN_MAX_PER_LEAN = 0.015;
+
+/**
+ * App calorie floors (NutriTrack policy). Not simulator physics.
+ * Null-sex fallbacks in the app disagree (female vs male) — do not copy blindly.
+ */
+export const CALORIE_FLOOR_KCAL = {
+  female: 1200,
+  male: 1500,
+} as const;
+
+export const MAX_PATH_WEEKS = 104;
+
+/**
+ * Disjoint seed namespaces. Mix a local integer with `namespacedSeed` so
+ * development / parameter-selection / validation / held-out evaluation cannot
+ * accidentally share series. See docs/seeds.md.
+ */
+export const SEED_NAMESPACES = [
+  "development",
+  "parameterSelection",
+  "validation",
+  "heldOutEvaluation",
+] as const;
+
+export type SeedNamespace = (typeof SEED_NAMESPACES)[number];
+
+/** High 16 bits reserved per namespace; local seeds occupy the low 16 bits. */
+export const SEED_NAMESPACE_TAG: Record<SeedNamespace, number> = {
+  development: 0x0d01,
+  parameterSelection: 0x1a02,
+  validation: 0x2b03,
+  heldOutEvaluation: 0x3c04,
+};
+
+export function namespacedSeed(namespace: SeedNamespace, localSeed: number): number {
+  if (!Number.isFinite(localSeed) || localSeed < 0) {
+    throw new Error(`localSeed must be a non-negative finite number, got ${String(localSeed)}`);
+  }
+  const tag = SEED_NAMESPACE_TAG[namespace];
+  return ((tag << 16) ^ (localSeed >>> 0)) >>> 0;
+}
+
+export function seedNamespaceOf(seed: number): SeedNamespace | null {
+  const tag = (seed >>> 16) & 0xffff;
+  for (const name of SEED_NAMESPACES) {
+    if (SEED_NAMESPACE_TAG[name] === tag) return name;
+  }
+  return null;
+}
+
+/** Presets allowed while designing/tuning the (future) estimator. */
+export const TUNING_SCENARIOS = ["consistentTracking"] as const;
+
+/** Hold-out presets. Tuning on these voids them until replaced. */
+export const HOLD_OUT_SCENARIOS = [
+  "underReporting",
+  "irregularWeighIns",
+  "highWaterFluctuation",
+  "adaptation",
+  "combinedError",
+] as const;

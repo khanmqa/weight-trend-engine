@@ -2,20 +2,22 @@
 
 Standalone TypeScript library for **weight-trend estimation and forecasting**.
 It does not depend on NutriTrack, Expo, React, Supabase, Vercel, HTTP, env
-vars, or AI SDKs. Public API is plain objects in, plain objects out.
+vars, databases, or AI SDKs. Public API is plain objects in, plain objects out.
+Entirely offline and deterministic given inputs + seed.
 
 **Phase 2 (this release):** configurable synthetic population simulator, frozen
-observation schema, and stubs for later modules.
+observation schema, seed namespaces, identifiability fixtures, NutriTrack
+formula copies in baselines, stubs for estimator / forecaster / predictors.
 
 | Module | Status |
 | --- | --- |
 | `simulator` | Implemented |
 | `estimator` | Stub (Phase 3) |
 | `forecaster` | Stub (Phase 4) |
-| `evaluation` | Stub (Phase 5) |
-| `baselines` | Stub (Phase 6) |
+| `evaluation` | Fixtures for identifiability; metrics stub (Phase 5) |
+| `baselines` | NutriTrack formula copies; predictors stub (Phase 6) |
 
-Schema and generative model: [`docs/synthetic-spec.md`](docs/synthetic-spec.md).
+Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md).
 
 ## Install and test
 
@@ -27,15 +29,15 @@ npm test
 npm run typecheck
 ```
 
-Tests use Node’s built-in runner via `tsx --test test/*.test.ts`.
+Tests use Node’s built-in runner via `tsx --test tests/*/*.test.ts`.
 
 ## Simulator
 
 ```ts
-import { simulatePerson, simulatePopulation } from "@nutritrack/weight-engine";
+import { namespacedSeed, simulatePerson } from "@nutritrack/weight-engine";
 
 const series = simulatePerson({
-  seed: 1,
+  seed: namespacedSeed("development", 1),
   days: 56,
   sex: "female",
   ageYears: 35,
@@ -55,26 +57,17 @@ Independent knobs (also via `preset`): starting weight, true maintenance, daily
 intake, goals, TEE variation, daily scale noise, water/glycogen, missing
 weigh-ins, under-reported intake, metabolic adaptation.
 
-Presets: `consistentTracking`, `underReporting`, `irregularWeighIns`,
-`highWaterFluctuation`, `adaptation`, `combinedError`.
+Presets: `consistentTracking` (tuning), hold-outs `underReporting`,
+`irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError`.
 
-Seeds are reproducible. Observation noise uses a separate RNG stream from the
-process, so turning scale noise on does not rewrite ground truth.
-
-Empty intake logs are `intakeKcal: null` with `intakeQuality: "empty"` — never
-`0`. Tissue energy density is 9,400 kcal/kg fat and 1,800 kcal/kg lean, not
-the app’s 7,700 kcal/kg baseline.
+Tissue energy density is 9,400 kcal/kg fat and 1,800 kcal/kg lean, **not** the
+app’s 7,700 kcal/kg baseline. Empty intake is `null`, never `0`.
 
 ## Layout
 
 ```
-src/
-  types.ts constants.ts math.ts dates.ts index.ts
-  simulator/   energy, compartments, noise, presets, rng
-  estimator/   stubs
-  forecaster/  stubs
-  evaluation/  stubs
-  baselines/   stubs
-test/
-docs/synthetic-spec.md
+src/{types,constants,math,simulator,estimator,forecaster,evaluation,baselines,index}.ts
+tests/{simulator,estimator,forecaster,evaluation,baselines}/
+examples/
+docs/
 ```

@@ -15,8 +15,9 @@
     "docs"
   ],
   "scripts": {
-    "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "tsx --test tests/*/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "example": "tsx examples/simulate-person.ts"
   },
   "engines": {
     "node": ">=20"

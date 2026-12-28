@@ -4,7 +4,7 @@ import {
   PRESET_NAMES,
   SCENARIO_PRESETS,
   simulatePerson,
-} from "../src/index.js";
+} from "../../src/index.js";
 import { quietConfig } from "./helpers.js";
 
 describe("scenario presets", () => {

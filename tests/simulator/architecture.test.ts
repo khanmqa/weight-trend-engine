@@ -3,9 +3,12 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { addIsoDays, isIsoDate } from "../src/index.js";
+import { addIsoDays, isIsoDate } from "../../src/index.js";
 
-const srcRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const srcRoot = join(repoRoot, "src");
+const testsRoot = join(repoRoot, "tests");
+const examplesRoot = join(repoRoot, "examples");
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -32,13 +35,16 @@ const FORBIDDEN = [
 const FEATURES = ["simulator", "estimator", "forecaster", "evaluation", "baselines"] as const;
 
 describe("architecture constraints", () => {
-  it("has no app, network, or AI imports under src/", () => {
-    for (const file of walk(srcRoot)) {
-      const text = readFileSync(file, "utf8");
-      for (const pattern of FORBIDDEN) {
-        assert.equal(pattern.test(text), false, `${relative(srcRoot, file)} matched ${pattern}`);
+  it("has no app, network, or AI imports under src/, tests/, examples/", () => {
+    for (const root of [srcRoot, testsRoot, examplesRoot]) {
+      for (const file of walk(root)) {
+        if (file.endsWith("architecture.test.ts")) continue;
+        const text = readFileSync(file, "utf8");
+        for (const pattern of FORBIDDEN) {
+          assert.equal(pattern.test(text), false, `${relative(repoRoot, file)} matched ${pattern}`);
+        }
+        assert.equal(/from ["']@\/lib/.test(text), false, relative(repoRoot, file));
       }
-      assert.equal(/from ["']@\/lib/.test(text), false, relative(srcRoot, file));
     }
   });
 
@@ -57,6 +63,19 @@ describe("architecture constraints", () => {
           );
         }
       }
+    }
+  });
+
+  it("uses the approved src/ and tests/{module}/ tree", () => {
+    const srcEntries = readdirSync(srcRoot);
+    assert.ok(srcEntries.includes("types.ts"));
+    assert.ok(srcEntries.includes("constants.ts"));
+    assert.ok(srcEntries.includes("math.ts"));
+    assert.ok(srcEntries.includes("index.ts"));
+    assert.equal(srcEntries.includes("dates.ts"), false);
+    for (const feature of FEATURES) {
+      assert.ok(statSync(join(srcRoot, feature)).isDirectory(), `src/${feature}`);
+      assert.ok(statSync(join(testsRoot, feature)).isDirectory(), `tests/${feature}`);
     }
   });
 
