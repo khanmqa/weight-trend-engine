@@ -12,7 +12,7 @@ export const KCAL_PER_KG_FAT = 9400;
 export const KCAL_PER_KG_LEAN = 1800;
 
 /**
- * NutriTrack / 3,500 kcal per lb rule. Baseline-only (Phase 6 naive-energy).
+ * NutriTrack / 3,500 kcal per lb rule. Baseline-only (Phase 3 naive-energy).
  * Must not be used as the simulator's tissue energy density.
  */
 export const KCAL_PER_KG_NAIVE = 7700;

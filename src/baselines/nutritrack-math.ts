@@ -1,5 +1,5 @@
 /**
- * Formula copies of NutriTrack math for Phase 6 baselines.
+ * Formula copies of NutriTrack math for Phase 3 baselines.
  * Independent of the simulator. Never use these densities/paths as process physics.
  */
 import { ACTIVITY_FACTORS, KCAL_PER_KG_NAIVE, MAX_PATH_WEEKS, type ActivityLevel } from "../constants.js";

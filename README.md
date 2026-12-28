@@ -5,19 +5,19 @@ It does not depend on NutriTrack, Expo, React, Supabase, Vercel, HTTP, env
 vars, databases, or AI SDKs. Public API is plain objects in, plain objects out.
 Entirely offline and deterministic given inputs + seed.
 
-**Phase 2 (this release):** configurable synthetic population simulator, frozen
-observation schema, seed namespaces, identifiability fixtures, NutriTrack
-formula copies in baselines, stubs for estimator / forecaster / predictors.
+**Phase 3 (this release):** baseline predictors on the observation interface,
+scored against the Phase 2 simulator on development / validation / held-out
+seeds. Kalman / EKF is **not** implemented.
 
 | Module | Status |
 | --- | --- |
-| `simulator` | Implemented |
-| `estimator` | Stub (Phase 3) |
-| `forecaster` | Stub (Phase 4) |
-| `evaluation` | Fixtures for identifiability; metrics stub (Phase 5) |
-| `baselines` | NutriTrack formula copies; predictors stub (Phase 6) |
+| `simulator` | Implemented (Phase 2) |
+| `baselines` | Implemented (Phase 3): 7700 kcal/kg, 7-day MA, OLS, first–last, linear path |
+| `estimator` | Stub (Kalman / EKF not started) |
+| `forecaster` | Stub |
+| `evaluation` | RMSE/MAE + identifiability fixtures; `evaluate()` leaderboard still stub |
 
-Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md).
+Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md), [`docs/phase3-baselines.md`](docs/phase3-baselines.md).
 
 ## Install and test
 
@@ -27,6 +27,7 @@ Requires Node 20+. No production dependencies.
 npm install
 npm test
 npm run typecheck
+npx tsx examples/baseline-benchmark.ts
 ```
 
 Tests use Node’s built-in runner via `tsx --test tests/*/*.test.ts`.
@@ -50,18 +51,38 @@ const series = simulatePerson({
 });
 
 series.groundTruth;   // hidden generative state
-series.observations;  // what an estimator may see (nulls for missing data)
+series.observations;  // what a baseline or estimator may see (nulls for missing data)
 ```
-
-Independent knobs (also via `preset`): starting weight, true maintenance, daily
-intake, goals, TEE variation, daily scale noise, water/glycogen, missing
-weigh-ins, under-reported intake, metabolic adaptation.
-
-Presets: `consistentTracking` (tuning), hold-outs `underReporting`,
-`irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError`.
 
 Tissue energy density is 9,400 kcal/kg fat and 1,800 kcal/kg lean, **not** the
 app’s 7,700 kcal/kg baseline. Empty intake is `null`, never `0`.
+
+## Baselines
+
+```ts
+import {
+  naiveEnergy,
+  movingAverage,
+  linearRegression,
+  scoreSeries,
+} from "@nutritrack/weight-engine";
+
+const fit = naiveEnergy({
+  observations: series.observations,
+  priors: {
+    sex: "female",
+    ageYears: 35,
+    heightCm: 165,
+    startWeightKg: 80,
+  },
+});
+fit.identifiability; // "identifiable" | "insufficient"
+scoreSeries(series, naiveEnergy);
+```
+
+Under-reported intake makes `naiveEnergy` report `insufficient` rather than a
+precise TDEE. Scale-only methods never claim maintenance. Metrics protocol:
+[`docs/phase3-baselines.md`](docs/phase3-baselines.md).
 
 ## Layout
 

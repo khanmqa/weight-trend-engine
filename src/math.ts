@@ -120,3 +120,68 @@ export function compareIso(a: string, b: string): number {
   if (a > b) return 1;
   return 0;
 }
+
+/** UTC day count from the Unix epoch. */
+export function isoDayIndex(date: string): number {
+  assertIsoDate(date);
+  const [y, m, d] = date.split("-").map(Number);
+  return Math.floor(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / 86_400_000);
+}
+
+/** Signed civil-day difference `end - start`. */
+export function isoDaysBetween(start: string, end: string): number {
+  return isoDayIndex(end) - isoDayIndex(start);
+}
+
+export function mean(values: readonly number[]): number {
+  if (values.length === 0) throw new Error("mean of empty list");
+  let sum = 0;
+  for (const value of values) sum += value;
+  return sum / values.length;
+}
+
+/** MAE of a precomputed error list (prediction − truth). */
+export function meanAbsoluteError(errors: readonly number[]): number {
+  if (errors.length === 0) throw new Error("mae of empty list");
+  let sum = 0;
+  for (const error of errors) sum += Math.abs(error);
+  return sum / errors.length;
+}
+
+/** RMSE of a precomputed error list (prediction − truth). */
+export function rootMeanSquareError(errors: readonly number[]): number {
+  if (errors.length === 0) throw new Error("rmse of empty list");
+  let sumSq = 0;
+  for (const error of errors) sumSq += error * error;
+  return Math.sqrt(sumSq / errors.length);
+}
+
+/**
+ * Ordinary least squares with intercept. `x` and `y` must be the same length
+ * and at least 2 points with non-degenerate `x`.
+ */
+export function ordinaryLeastSquares(
+  x: readonly number[],
+  y: readonly number[],
+): { intercept: number; slope: number } | null {
+  const n = x.length;
+  if (n < 2 || n !== y.length) return null;
+  let sumX = 0;
+  let sumY = 0;
+  let sumXY = 0;
+  let sumXX = 0;
+  for (let i = 0; i < n; i += 1) {
+    const xi = x[i];
+    const yi = y[i];
+    if (xi === undefined || yi === undefined) return null;
+    sumX += xi;
+    sumY += yi;
+    sumXY += xi * yi;
+    sumXX += xi * xi;
+  }
+  const denom = n * sumXX - sumX * sumX;
+  if (Math.abs(denom) < 1e-12) return null;
+  const slope = (n * sumXY - sumX * sumY) / denom;
+  const intercept = (sumY - slope * sumX) / n;
+  return { intercept, slope };
+}
