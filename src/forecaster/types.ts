@@ -65,13 +65,14 @@ export interface ForecastScenario {
 export interface TrajectoryPoint {
   date: string;
   mean: number;
-  sd: number;
-  lo50: number;
-  hi50: number;
-  lo80: number;
-  hi80: number;
-  lo95: number;
-  hi95: number;
+  /** Null when posterior covariance is unusable — no fake Gaussian bands. */
+  sd: number | null;
+  lo50: number | null;
+  hi50: number | null;
+  lo80: number | null;
+  hi80: number | null;
+  lo95: number | null;
+  hi95: number | null;
 }
 
 export interface DateInterval {
@@ -82,18 +83,33 @@ export interface DateInterval {
 }
 
 /**
+ * How a date CDF is formed from the open-loop Gaussian tissue process.
+ *
+ * `marginalOccupancy` inverts P(tissue_t on the goal side). That is **not**
+ * the first-passage law P(min{s≤t: tissue_s on goal side}).
+ * `markovFirstPassage` chains lag-1 bivariate survivals (temporal dependence).
+ * Neither is claimed calibrated unless empirical date-interval coverage says so.
+ */
+export type HittingTimeMethod = "marginalOccupancy" | "markovFirstPassage";
+
+/**
  * First time tissue (FM+FFM) crosses `goalKg`.
  * Days are civil days after the posterior date (0 = already there that morning).
  */
 export interface HittingTimeDistribution {
   quantity: "tissue";
+  method: HittingTimeMethod;
   pointDays: number | null;
   pointDate: string | null;
   interval50: DateInterval;
   interval80: DateInterval;
   interval95: DateInterval;
-  /** Gaussian P(tissue already on the goal side of `goalKg`) at the horizon. */
-  probabilityByHorizon: number;
+  /**
+   * For `marginalOccupancy`: P(tissue already on the goal side) at the horizon.
+   * For `markovFirstPassage`: approximate P(T ≤ horizon).
+   * Null when bands were withheld (unusable covariance).
+   */
+  probabilityByHorizon: number | null;
   truncated: boolean;
 }
 
@@ -113,7 +129,10 @@ export interface ForecastResult {
   horizonDays: number;
   tissue: readonly TrajectoryPoint[];
   scale: readonly TrajectoryPoint[];
+  /** Default date law: lag-1 Markov first-passage approximation. */
   hitting: HittingTimeDistribution | null;
+  /** Occupancy inversion of the Gaussian tissue marginal, for comparison. */
+  hittingOccupancy: HittingTimeDistribution | null;
   identifiable: boolean;
   flags: ForecastFlags;
   reason: string;

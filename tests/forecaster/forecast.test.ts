@@ -92,6 +92,7 @@ describe("forecaster", () => {
     assert.ok(t0 && s0);
     assert.ok(s0.mean > t0.mean, "scale includes glycogen/water/GI on top of tissue");
     assert.equal(t0.date, s0.date);
+    assert.ok(t0.lo80 !== null && t0.hi80 !== null && t0.lo95 !== null && t0.hi95 !== null && t0.lo50 !== null);
     assert.ok(t0.lo80 < t0.mean && t0.mean < t0.hi80);
     assert.ok(t0.lo95 <= t0.lo80 && t0.hi95 >= t0.hi80);
     assert.ok(t0.lo50 >= t0.lo80);

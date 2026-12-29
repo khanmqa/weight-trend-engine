@@ -25,9 +25,6 @@ export const FORECAST_NOISE = {
   qOffsetKcalInsufficient: 80,
   /** Multiply initial P when identifiability.status is insufficient. */
   insufficientCovarianceScale: 2,
-  /** Wide tissue SD (kg) when P is ill-conditioned / unusable. */
-  unusableTissueSdKg: 3,
-  unusableScaleSdKg: 3.5,
 } as const;
 
 export type ForecastNoise = typeof FORECAST_NOISE;

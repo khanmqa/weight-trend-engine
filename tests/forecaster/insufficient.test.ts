@@ -29,6 +29,7 @@ describe("insufficient-data flags", () => {
     const s = fc.scale[20];
     assert.ok(t && s);
     assert.ok(s.mean > t.mean);
+    assert.ok(t.lo80 !== null && t.hi80 !== null);
     assert.ok(t.hi80 - t.lo80 > 0);
   });
 
@@ -50,6 +51,7 @@ describe("insufficient-data flags", () => {
     assert.equal(fc.flags.illConditioned, true);
     assert.equal(fc.identifiable, false);
     assert.equal(fc.hitting?.pointDate ?? null, null);
-    assert.ok((fc.tissue[0]?.sd ?? 0) > 1);
+    assert.equal(fc.tissue[0]?.sd ?? null, null);
+    assert.equal(fc.tissue[0]?.lo80 ?? null, null);
   });
 });

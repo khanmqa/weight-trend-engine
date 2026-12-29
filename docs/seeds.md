@@ -40,6 +40,7 @@ Observation knobs cannot rewrite ground truth.
 Tuning on a hold-out voids that scenario until it is replaced. Phase 3
 baseline metrics, Phase 4 estimator metrics, and Phase 5 forecast metrics
 use `development`, `validation`, and `heldOutEvaluation` only — **never**
-`parameterSelection`. See [phase3-baselines.md](phase3-baselines.md),
+`parameterSelection`. Phase 5 coverage tables use local seeds **1–21** on
+those three namespaces. See [phase3-baselines.md](phase3-baselines.md),
 [phase4-estimator.md](phase4-estimator.md), and
 [phase5-forecaster.md](phase5-forecaster.md).

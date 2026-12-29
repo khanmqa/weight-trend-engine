@@ -3,7 +3,8 @@ export type {
   IdentifiabilityStatus,
   MaintenanceIdentifiabilityReport,
 } from "./identifiability-fixtures.js";
-export { intervalCoverage, mae, rmse } from "./metrics.js";
+export { coverageByLevel, dateIntervalCoverage, intervalCoverage, mae, rmse } from "./metrics.js";
+export type { CoverageByLevel, EqualTailedBands } from "./metrics.js";
 
 /**
  * Score predictions against simulated truth or held-out weigh-ins.

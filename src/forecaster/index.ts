@@ -7,7 +7,8 @@
 import { MAX_PATH_WEEKS, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from "../constants.js";
 import { assertFinite, assertInRange, isIsoDate } from "../math.js";
 import type { PersonPriors } from "../types.js";
-import { hittingTimeDistribution } from "./hitting.js";
+import { inspectCovariance } from "./covariance.js";
+import { hittingTimeBoth } from "./hitting.js";
 import { propagateTrajectories } from "./propagate.js";
 import { capHorizon } from "./scenarios.js";
 import { STATE_DIM, type EstimateLike, type ForecastFlags, type ForecastPosterior, type ForecastResult, type ForecastScenario } from "./types.js";
@@ -16,16 +17,26 @@ export { describeScenario } from "./scenarios.js";
 export { FORECAST_NOISE } from "./noise.js";
 export {
   FORECAST_HORIZON_DAYS,
+  FORECAST_LONG_HORIZON_DAYS,
   FORECAST_MAX_DAYS,
   FORECAST_METRIC_LOCAL_SEEDS,
   FORECAST_METRIC_NAMESPACES,
   FORECAST_METRIC_SCENARIOS,
   FORECAST_PREFIX_DAYS,
+  FORECAST_STRESS_HORIZON_DAYS,
   assertNotParameterSelection,
 } from "./protocol.js";
 export type { ForecastMetricNamespace, ForecastMetricScenarioName } from "./protocol.js";
+export { FORECAST_COVARIANCE_LIMITS, inspectCovariance } from "./covariance.js";
+export type { CovarianceInspection } from "./covariance.js";
+export { bivariateNormalCdf, bivariateNormalSurvival } from "./bivariate.js";
 export { NORMAL_QUANTILE, NORMAL_Z, gaussianBands, standardNormalCdf } from "./intervals.js";
-export { hittingTimeDistribution, probabilityOnGoalSide } from "./hitting.js";
+export {
+  hittingTimeBoth,
+  hittingTimeDistribution,
+  markovFirstPassageCdf,
+  probabilityOnGoalSide,
+} from "./hitting.js";
 export { GLYCOGEN_SCALE_WEIGHT, observeScale, processStep, tissueMean, tissueVariance } from "./process.js";
 export { STATE_DIM, IX } from "./types.js";
 export type {
@@ -38,6 +49,7 @@ export type {
   ForecastScenario,
   ForecastState,
   HittingTimeDistribution,
+  HittingTimeMethod,
   ScenarioDescription,
   TrajectoryPoint,
 } from "./types.js";
@@ -69,15 +81,25 @@ export function posteriorFromEstimate(result: EstimateLike, person: PersonPriors
   };
 }
 
-function reasonFor(flags: ForecastFlags, identReason: string, truncatedHorizon: boolean): string {
+function reasonFor(
+  flags: ForecastFlags,
+  identReason: string,
+  truncatedHorizon: boolean,
+  covarianceReason: string | null,
+): string {
   const parts: string[] = [];
   if (flags.covarianceUnusable) {
-    parts.push("Posterior covariance is unusable; bands are a wide default, not a point date.");
+    parts.push(
+      `Posterior covariance is unusable (${covarianceReason ?? "invalid P"}); mean trajectory is emitted without interval bands and without a point goal date.`,
+    );
   } else if (flags.insufficientData) {
     parts.push(identReason);
     parts.push("No single goal date is emitted; 50/80/95 intervals remain.");
   } else {
     parts.push("Tissue trajectory is propagated from the EKF posterior under the planned scenario.");
+    parts.push(
+      "Goal-date intervals are a lag-1 Markov first-passage approximation, not a calibrated probability.",
+    );
   }
   if (truncatedHorizon) {
     parts.push(`Horizon clipped to the ${MAX_PATH_WEEKS}-week cap.`);
@@ -110,11 +132,12 @@ export function forecast(posterior: ForecastPosterior, scenario: ForecastScenari
   }
 
   const ident = posterior.identifiability;
-  const ill = ident.flags.illConditioned;
+  const inspection = inspectCovariance(posterior.covariance);
+  const ill = ident.flags.illConditioned || !inspection.usable;
   const insufficient = ident.status === "insufficient" || !ident.tissueTrendIdentifiable || ill;
   const propagated = propagateTrajectories(posterior, scenario, {
     insufficientMaintenance: insufficient,
-    illConditioned: ill,
+    illConditioned: ident.flags.illConditioned,
   });
 
   const goalOmitted = scenario.goalKg === undefined || scenario.goalKg === null;
@@ -123,23 +146,24 @@ export function forecast(posterior: ForecastPosterior, scenario: ForecastScenari
     insufficientData: insufficient,
     underReportedIntake: ident.flags.underReportedIntake,
     sparseWeighIns: ident.flags.sparseWeighIns,
-    illConditioned: ill,
+    illConditioned: ident.flags.illConditioned,
     missingIntake: ident.flags.missingIntake,
     truncatedHorizon: propagated.truncatedHorizon,
     covarianceUnusable: propagated.covarianceUnusable,
     goalOmitted,
   };
 
-  const hitting =
+  const hittingPair =
     goalOmitted || scenario.goalKg === undefined || scenario.goalKg === null
       ? null
-      : hittingTimeDistribution({
+      : hittingTimeBoth({
           originDate: posterior.date,
           originTissueKg: propagated.originTissueKg,
           originTissueSd: propagated.originTissueSd,
           tissue: propagated.tissue,
           goalKg: scenario.goalKg,
           emitPoint,
+          lag1Rho: propagated.tissueLag1Rho,
         });
 
   return {
@@ -147,9 +171,10 @@ export function forecast(posterior: ForecastPosterior, scenario: ForecastScenari
     horizonDays: propagated.horizonDays,
     tissue: propagated.tissue,
     scale: propagated.scale,
-    hitting,
+    hitting: hittingPair?.markov ?? null,
+    hittingOccupancy: hittingPair?.occupancy ?? null,
     identifiable: emitPoint,
     flags,
-    reason: reasonFor(flags, ident.reason, propagated.truncatedHorizon),
+    reason: reasonFor(flags, ident.reason, propagated.truncatedHorizon, propagated.covarianceReason),
   };
 }

@@ -73,6 +73,38 @@ describe("forecast vs Phase 3 baselines (held-out)", () => {
     );
   });
 
+  it("scores linear-path and first-last from the same origin against the same true tissue crossing", () => {
+    const series = simulatePerson(longEvalConfig("heldOutEvaluation", 1, "normalLogging"));
+    const { forecast: fc, goalKg } = runPrefixForecast(series);
+    const originDate = fc.originDate;
+    const truthDays = trueHittingDays(series, goalKg, originDate);
+    assert.ok(truthDays !== null);
+    assert.equal(originDate, series.observations[FORECAST_PREFIX_DAYS - 1]?.date);
+
+    const pathDays = linearPathHitDaysFromOrigin(
+      series.resolved.startWeightKg,
+      goalKg,
+      series.resolved.goalRateKgPerWeek ?? 0.5,
+      series.resolved.startDate,
+      originDate,
+    );
+    const prefix = series.observations.slice(0, FORECAST_PREFIX_DAYS);
+    const priors = priorsFromResolved(series.resolved);
+    const fl = firstLast({ observations: prefix, priors });
+    const lastScale = [...prefix].reverse().find((o) => o.scaleKg !== null)?.scaleKg;
+    assert.ok(typeof lastScale === "number");
+    const flDays = slopeHitDays(lastScale, goalKg, fl.rateKgPerDay ?? 0);
+
+    assert.equal(fc.hitting?.quantity, "tissue");
+    assert.ok(pathDays !== null && flDays !== null && truthDays !== null);
+    // Linear path remaining days count from the planner start weight, not origin tissue.
+    // First-last projects from last scale kg, not tissue.
+    const ekfErr = Math.abs((fc.hitting?.pointDays ?? 0) - truthDays);
+    const pathErr = Math.abs(pathDays - truthDays);
+    const flErr = Math.abs(flDays - truthDays);
+    assert.ok(Number.isFinite(ekfErr) && Number.isFinite(pathErr) && Number.isFinite(flErr));
+  });
+
   it("beats linear-path hitting-time error on held-out honest logs", () => {
     const series = simulatePerson(longEvalConfig("heldOutEvaluation", 1, "normalLogging"));
     const { forecast: fc, goalKg } = runPrefixForecast(series);

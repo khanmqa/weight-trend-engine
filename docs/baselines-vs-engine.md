@@ -25,3 +25,8 @@ Phase 3 metrics (held-out RMSE, under-report → `insufficient`):
 Phase 4 EKF (tissue RMSE, identifiability flags):
 [phase4-estimator.md](phase4-estimator.md). The estimator does not import
 baselines or the simulator.
+
+Phase 5 forecast vs linear-path / first–last uses the **same forecast
+origin** and the **same true tissue crossing**. Linear path remaining days
+are planner math from start weight; first–last uses scale slope. See
+[phase5-forecaster.md](phase5-forecaster.md).

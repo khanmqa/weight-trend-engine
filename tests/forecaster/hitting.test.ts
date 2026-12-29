@@ -4,10 +4,12 @@ import {
   estimate,
   forecast,
   gaussianBands,
+  hittingTimeDistribution,
   posteriorFromEstimate,
   simulatePerson,
 } from "../../src/index.js";
 import { longEvalConfig, priorsOf, runPrefixForecast } from "./helpers.js";
+import type { TrajectoryPoint } from "../../src/index.js";
 
 describe("tissue hitting times", () => {
   it("uses tissue, not scale, as the goal quantity", () => {
@@ -76,5 +78,51 @@ describe("tissue hitting times", () => {
     const b = gaussianBands(10, 2);
     assert.ok(Math.abs(b.hi80 - 10 - 1.2815515655446004 * 2) < 1e-12);
     assert.ok(Math.abs(10 - b.lo50 - 0.6744897501960817 * 2) < 1e-12);
+  });
+
+  it("labels hitting as a Markov first-passage approximation, with occupancy alongside", () => {
+    const series = simulatePerson(longEvalConfig("heldOutEvaluation", 1, "normalLogging"));
+    const { forecast: fc } = runPrefixForecast(series);
+    assert.equal(fc.hitting?.method, "markovFirstPassage");
+    assert.equal(fc.hittingOccupancy?.method, "marginalOccupancy");
+    assert.ok(fc.hitting);
+    assert.ok(fc.hittingOccupancy);
+  });
+
+  it("does not treat occupancy as first-passage when days are independent", () => {
+    const sd = 8 / 2.053748910631823; // Φ(c)≈0.02 for mean 80, goal 72
+    const tissue: TrajectoryPoint[] = [];
+    for (let i = 1; i <= 80; i += 1) {
+      const date = `2024-01-${String(i + 1).padStart(2, "0")}`;
+      tissue.push({ date, mean: 80, sd, ...gaussianBands(80, sd) });
+    }
+    const rho0 = Array.from({ length: 80 }, () => 0);
+    const occupancy = hittingTimeDistribution({
+      originDate: "2024-01-01",
+      originTissueKg: 80,
+      originTissueSd: sd,
+      tissue,
+      goalKg: 72,
+      emitPoint: true,
+      method: "marginalOccupancy",
+      lag1Rho: rho0,
+    });
+    const markov = hittingTimeDistribution({
+      originDate: "2024-01-01",
+      originTissueKg: 80,
+      originTissueSd: sd,
+      tissue,
+      goalKg: 72,
+      emitPoint: true,
+      method: "markovFirstPassage",
+      lag1Rho: rho0,
+    });
+    assert.equal(occupancy.method, "marginalOccupancy");
+    assert.equal(occupancy.truncated, true);
+    assert.equal(occupancy.pointDays, null);
+    assert.equal(markov.method, "markovFirstPassage");
+    assert.notEqual(markov.pointDays, null);
+    assert.ok((markov.pointDays ?? 0) > 20);
+    assert.ok((markov.probabilityByHorizon ?? 0) > (occupancy.probabilityByHorizon ?? 0) + 0.3);
   });
 });

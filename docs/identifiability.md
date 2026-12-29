@@ -46,7 +46,9 @@ Posterior SDs stay on the result for intervals. Held-out numbers:
 ## Phase 5 forecast
 
 `forecast(posterior, scenario)` copies those flags. Under-report and
-ill-conditioned covariance **withhold a point goal date** and still return
-50/80/95 tissue/scale bands (wide default SDs if \(P\) is unusable). Planned
-intake is a control, not a biased log inverted into a date. Held-out numbers:
+unusable covariance **withhold a point goal date**. Valid-but-insufficient
+\(P\) still returns 50/80/95 bands. If \(P\) fails symmetry, PSD, or
+condition checks, bands are **null** (mean trajectory only) — not a fake
+Gaussian interval. Planned intake is a control, not a biased log inverted
+into a date. Held-out numbers:
 [phase5-forecaster.md](phase5-forecaster.md).

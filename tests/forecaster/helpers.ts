@@ -45,18 +45,25 @@ export function runPrefixForecast(
   series: SimulatedSeries,
   prefixDays = FORECAST_PREFIX_DAYS,
   horizonDays = FORECAST_HORIZON_DAYS,
+  extras: {
+    dailyIntakeKcal?: number | readonly number[];
+    activityFactor?: number;
+  } = {},
 ): { forecast: ForecastResult; goalKg: number } {
   const observations = prefixObservations(series, prefixDays);
   const result = estimate(observations, priorsOf(series));
   const posterior = posteriorFromEstimate(result, priorsOf(series));
   const goalKg = series.resolved.goalKg ?? 72;
   const intake =
+    extras.dailyIntakeKcal ??
     series.observations.find((o) => o.intakeKcal !== null && o.intakeQuality !== "empty")
-      ?.intakeKcal ?? 1700;
+      ?.intakeKcal ??
+    1700;
   const fc = forecast(posterior, {
     horizonDays,
     dailyIntakeKcal: intake,
     goalKg,
+    ...(extras.activityFactor !== undefined ? { activityFactor: extras.activityFactor } : {}),
   });
   return { forecast: fc, goalKg };
 }
