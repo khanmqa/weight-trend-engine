@@ -59,14 +59,57 @@ export type {
   IdentifiabilityFlags,
   IdentifiabilityReport,
 } from "./estimator/index.js";
-export { forecast } from "./forecaster/index.js";
 export {
+  FORECAST_COVARIANCE_LIMITS,
+  FORECAST_HORIZON_DAYS,
+  FORECAST_LONG_HORIZON_DAYS,
+  FORECAST_MAX_DAYS,
+  FORECAST_METRIC_LOCAL_SEEDS,
+  FORECAST_METRIC_NAMESPACES,
+  FORECAST_METRIC_SCENARIOS,
+  FORECAST_NOISE,
+  FORECAST_PREFIX_DAYS,
+  FORECAST_STRESS_HORIZON_DAYS,
+  IX as FORECAST_IX,
+  NORMAL_QUANTILE,
+  NORMAL_Z,
+  STATE_DIM as FORECAST_STATE_DIM,
+  assertNotParameterSelection as assertForecastNotParameterSelection,
+  bivariateNormalCdf,
+  describeScenario,
+  forecast,
+  gaussianBands,
+  hittingTimeDistribution,
+  inspectCovariance,
+  posteriorFromEstimate,
+  standardNormalCdf,
+} from "./forecaster/index.js";
+export type {
+  CovarianceInspection,
+  DateInterval,
+  ForecastFlags,
+  ForecastIdentifiability,
+  ForecastMetricNamespace,
+  ForecastMetricScenarioName,
+  ForecastPosterior,
+  ForecastResult,
+  ForecastScenario,
+  ForecastState,
+  HittingTimeDistribution,
+  HittingTimeMethod,
+  ScenarioDescription,
+  TrajectoryPoint,
+} from "./forecaster/index.js";
+export {
+  coverageByLevel,
+  dateIntervalCoverage,
   diagnoseLoggedIntakeIdentifiability,
   evaluate,
   intervalCoverage,
   mae,
   rmse,
 } from "./evaluation/index.js";
+export type { CoverageByLevel, EqualTailedBands } from "./evaluation/index.js";
 export type { MaintenanceIdentifiabilityReport } from "./evaluation/index.js";
 export {
   BASELINE_EVAL_PERSON,
