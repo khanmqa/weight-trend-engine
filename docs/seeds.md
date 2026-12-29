@@ -10,7 +10,7 @@ Namespaces occupy disjoint high 16-bit tags (`SEED_NAMESPACE_TAG`).
 | Namespace | Use |
 | --- | --- |
 | `development` | Interactive examples, debugging, docs |
-| `parameterSelection` | Future \(Q\)/\(R\) / hyperparameter grid (Phase 3–5). **Not** for claiming the estimator works |
+| `parameterSelection` | Reserved \(Q\)/\(R\) grid. Phase 4 did **not** run a grid; Q/R are a priori. **Not** for claiming the estimator works |
 | `validation` | Sanity checks while implementing a filter |
 | `heldOutEvaluation` | Metrics that decide “it works”. Disjoint from the three above |
 
@@ -38,5 +38,7 @@ Observation knobs cannot rewrite ground truth.
 | Hold-out | `underReporting`, `irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError` (`HOLD_OUT_SCENARIOS`) |
 
 Tuning on a hold-out voids that scenario until it is replaced. Phase 3 baseline
-metrics use `development`, `validation`, and `heldOutEvaluation` only —
-**never** `parameterSelection`. See [phase3-baselines.md](phase3-baselines.md).
+metrics and Phase 4 estimator metrics use `development`, `validation`, and
+`heldOutEvaluation` only — **never** `parameterSelection`. See
+[phase3-baselines.md](phase3-baselines.md) and
+[phase4-estimator.md](phase4-estimator.md).

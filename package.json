@@ -1,9 +1,9 @@
 {
   "name": "@nutritrack/weight-engine",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Standalone TypeScript weight-trend estimation engine. Phase 3: baseline predictors. No app, network, or I/O.",
+  "description": "Standalone TypeScript weight-trend estimation engine. Phase 4: Kalman/EKF estimator. No app, network, or I/O.",
   "license": "UNLICENSED",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -18,7 +18,8 @@
     "test": "tsx --test tests/*/*.test.ts",
     "typecheck": "tsc --noEmit",
     "example": "tsx examples/simulate-person.ts",
-    "example:baselines": "tsx examples/baseline-benchmark.ts"
+    "example:baselines": "tsx examples/baseline-benchmark.ts",
+    "example:estimator": "tsx examples/estimator-benchmark.ts"
   },
   "engines": {
     "node": ">=20"

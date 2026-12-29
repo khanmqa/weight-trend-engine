@@ -128,6 +128,8 @@ observation noise differ, as required for disjoint namespaces. Example,
 
 ## Not in this phase
 
-Kalman / EKF (`estimate`, `ekfPredict`, `ekfUpdate`) remain stubs. Forecaster
-and `evaluation.evaluate` remain stubs. RMSE/MAE point errors are implemented
-because baselines need them; interval coverage is still Phase 5.
+Phase 4 implements the Kalman / EKF in `src/estimator/` and compares it with
+these baselines: [phase4-estimator.md](phase4-estimator.md). Forecaster and
+`evaluation.evaluate` remain stubs. RMSE/MAE point errors are implemented
+because baselines and the estimator need them; interval coverage is still
+Phase 5.

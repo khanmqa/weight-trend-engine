@@ -8,7 +8,7 @@ import {
 } from "../../src/index.js";
 import { quietConfig } from "../simulator/helpers.js";
 
-describe("maintenance identifiability fixtures (estimator not implemented)", () => {
+describe("maintenance identifiability fixtures", () => {
   it("reports insufficient info when intake is systematically under-reported", () => {
     const series = simulatePerson(
       quietConfig({
@@ -38,10 +38,15 @@ describe("maintenance identifiability fixtures (estimator not implemented)", () 
     assert.ok(report.naiveAbsErrorKcal !== null && report.naiveAbsErrorKcal > 150);
     assert.notEqual(report.naiveImpliedMaintenanceKcal, report.trueMaintenanceKcal);
 
-    assert.throws(
-      () => estimate(series.observations, { sex: "female", ageYears: 35, heightCm: 165, startWeightKg: 80 }),
-      /Phase 3/,
-    );
+    const posterior = estimate(series.observations, {
+      sex: "female",
+      ageYears: 35,
+      heightCm: 165,
+      startWeightKg: 80,
+    });
+    assert.equal(posterior.identifiability.status, "insufficient");
+    assert.equal(posterior.impliedMaintenanceKcal, null);
+    assert.equal(posterior.identifiability.flags.underReportedIntake, true);
   });
 
   it("does not flag honest logs as insufficient", () => {
