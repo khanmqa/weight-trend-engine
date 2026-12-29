@@ -22,10 +22,11 @@ arguments and an explicit RNG seed.
 
 ## Baselines vs engine
 
-NutriTrack linear goal-path, first–last delta, and 7,700 kcal/kg live only in
-`src/baselines/` as formula copies (full predictors still Phase 6 stubs). The
+NutriTrack linear goal-path, first–last delta, 7-day moving average, OLS, and
+7,700 kcal/kg live only in `src/baselines/` as Phase 3 predictors. The
 simulator must not call those densities or the linear path as process physics.
-See [baselines-vs-engine.md](baselines-vs-engine.md).
+See [baselines-vs-engine.md](baselines-vs-engine.md) and
+[phase3-baselines.md](phase3-baselines.md).
 
 ## Seeds and leakage
 
@@ -33,11 +34,11 @@ Development, parameter selection, validation, and held-out evaluation use
 **disjoint seed namespaces**. Hold-out scenarios are not the tuning bar.
 See [seeds.md](seeds.md).
 
-## Estimator (not in Phase 2)
+## Estimator (not in this phase)
 
-The EKF / state-space filter is Phase 3. Identifiability fixtures exist now so
-an estimator cannot later claim a precise TDEE from systematically
-under-reported intake. See [identifiability.md](identifiability.md).
+The EKF / state-space filter is still a stub. Identifiability fixtures and the
+7700 baseline both report `insufficient` on systematically under-reported
+intake rather than a precise TDEE. See [identifiability.md](identifiability.md).
 
 ## Dates
 

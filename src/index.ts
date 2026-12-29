@@ -24,7 +24,13 @@ export {
   compareIso,
   forbesLeanFraction,
   isIsoDate,
+  isoDayIndex,
+  isoDaysBetween,
+  mean,
+  meanAbsoluteError,
+  ordinaryLeastSquares,
   partitionTissueDelta,
+  rootMeanSquareError,
   roundTo,
   tissueEnergyDensityKcalPerKg,
 } from "./math.js";
@@ -42,27 +48,54 @@ export { forecast } from "./forecaster/index.js";
 export {
   diagnoseLoggedIntakeIdentifiability,
   evaluate,
+  intervalCoverage,
+  mae,
+  rmse,
 } from "./evaluation/index.js";
-export type {
-  IdentifiabilityStatus,
-  MaintenanceIdentifiabilityReport,
-} from "./evaluation/index.js";
+export type { MaintenanceIdentifiabilityReport } from "./evaluation/index.js";
 export {
+  BASELINE_EVAL_PERSON,
+  BASELINE_METRIC_DAYS,
+  BASELINE_METRIC_LOCAL_SEEDS,
+  BASELINE_METRIC_NAMESPACES,
+  BASELINE_METRIC_SCENARIOS,
+  BASELINE_PREDICTORS,
+  MOVING_AVERAGE_WINDOW_DAYS,
+  assertNotParameterSelection,
+  baselineEvalConfig,
   dailyEnergyAdjustmentKcal,
   firstLast,
   firstLastDeltaKg,
   linearExpectedKg,
   linearPath,
   linearPathWeeks,
+  linearRegression,
   movingAverage,
   naiveEnergy,
   naiveEnergyDeltaKg,
+  priorsFromConfig,
+  priorsFromResolved,
+  scoreFit,
+  scoreSeries,
   tdeePriorKcal,
+  truthFromSeries,
 } from "./baselines/index.js";
-export type { GoalKind } from "./baselines/index.js";
+export type {
+  BaselineDayEstimate,
+  BaselineFit,
+  BaselineMetricNamespace,
+  BaselineMetricScenarioName,
+  BaselinePredictor,
+  BaselinePriors,
+  BaselineRequest,
+  BaselineScore,
+  BaselineTruth,
+  GoalKind,
+} from "./baselines/index.js";
 
 export type {
   GroundTruthDay,
+  IdentifiabilityStatus,
   IntakeQuality,
   Observation,
   PersonPriors,

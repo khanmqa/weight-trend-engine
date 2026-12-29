@@ -11,6 +11,12 @@ export type Sex = "female" | "male";
  */
 export type IntakeQuality = "enough" | "partial" | "empty" | "unknown";
 
+/**
+ * Whether logged intake + scale can identify maintenance / expenditure.
+ * Systematic under-reporting without a bias model is `insufficient`.
+ */
+export type IdentifiabilityStatus = "identifiable" | "insufficient";
+
 /** Independent simulator knobs. Each can be set without the others. */
 export interface SimulatorKnobs {
   /** Random-walk step SD of the expenditure offset, kcal/day. */

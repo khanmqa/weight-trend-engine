@@ -6,7 +6,7 @@ model used by the simulator. The engine never imports NutriTrack `Profile`,
 
 ## Observation schema
 
-Each day the estimator (Phase 3) is allowed to see:
+Each day a baseline or (later) estimator is allowed to see:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -119,6 +119,6 @@ variation on start weight, maintenance, intake, and body-fat ratio.
 ## Out of scope (this package)
 
 Supabase, Expo, Vercel, HTTP, env vars, AI SDKs, databases, and NutriTrack UI
-modules. Estimator and forecaster are stubs (Phases 3–4). Evaluation metrics
-are stubs (Phase 5); identifiability **fixtures** exist now. Baseline
-**predictors** are stubs (Phase 6); NutriTrack formula copies live beside them.
+modules. Estimator and forecaster are stubs. RMSE/MAE exist for baselines;
+`evaluate()` coverage/hitting-time remain stubs. Baseline **predictors** are
+implemented (Phase 3). See [phase3-baselines.md](phase3-baselines.md).

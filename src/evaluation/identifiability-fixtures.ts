@@ -1,12 +1,13 @@
 /**
- * Phase 2 fixtures for maintenance identifiability when logged intake is biased.
- * Not an estimator. The EKF (Phase 3) must not recover a point TDEE from these
- * logs. Evaluation (Phase 5) will score the estimator against the same fixtures.
+ * Fixtures for maintenance identifiability when logged intake is biased.
+ * Not an estimator. The 7700 baseline and a later EKF must not recover a
+ * point TDEE from these logs.
  */
 import { KCAL_PER_KG_NAIVE } from "../constants.js";
-import type { SimulatedSeries } from "../types.js";
+import { isoDaysBetween, mean } from "../math.js";
+import type { IdentifiabilityStatus, SimulatedSeries } from "../types.js";
 
-export type IdentifiabilityStatus = "identifiable" | "insufficient";
+export type { IdentifiabilityStatus };
 
 export interface MaintenanceIdentifiabilityReport {
   /** Under-reported intake without a bias model is not identifiable. */
@@ -22,16 +23,6 @@ export interface MaintenanceIdentifiabilityReport {
   naiveAbsErrorKcal: number | null;
   /** True vs logged intake gap as a fraction of true intake. */
   underreportFractionObserved: number | null;
-}
-
-function mean(values: readonly number[]): number {
-  if (values.length === 0) throw new Error("mean of empty list");
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-function isoDayIndex(date: string): number {
-  const [y, m, d] = date.split("-").map(Number);
-  return Math.floor(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / 86_400_000);
 }
 
 /**
@@ -64,7 +55,7 @@ export function diagnoseLoggedIntakeIdentifiability(
     const first = scales[0];
     const last = scales[scales.length - 1];
     if (first?.scaleKg !== null && last?.scaleKg !== null && first && last) {
-      const days = Math.max(1, isoDayIndex(last.date) - isoDayIndex(first.date));
+      const days = Math.max(1, isoDaysBetween(first.date, last.date));
       const kgPerDay = (last.scaleKg - first.scaleKg) / days;
       naiveImpliedMaintenanceKcal = meanLoggedIntakeKcal - kgPerDay * KCAL_PER_KG_NAIVE;
     }
@@ -82,7 +73,7 @@ export function diagnoseLoggedIntakeIdentifiability(
     return {
       status: "insufficient",
       reason:
-        "Logged intake is systematically below true intake. Maintenance is not identifiable from scale plus the biased log; a point TDEE would be false precision. Estimator (Phase 3) must flag this, not invert 7700 kcal/kg on the diary.",
+        "Logged intake is systematically below true intake. Maintenance is not identifiable from scale plus the biased log; a point TDEE would be false precision. Do not invert 7700 kcal/kg on the diary.",
       trueMaintenanceKcal,
       meanTrueIntakeKcal,
       meanLoggedIntakeKcal,
@@ -96,7 +87,7 @@ export function diagnoseLoggedIntakeIdentifiability(
   return {
     status: "identifiable",
     reason:
-      "Logged intake matches true intake closely enough that expenditure can be informed by scale+log (estimator still Phase 3).",
+      "Logged intake matches true intake closely enough that expenditure can be informed by scale+log.",
     trueMaintenanceKcal,
     meanTrueIntakeKcal,
     meanLoggedIntakeKcal,

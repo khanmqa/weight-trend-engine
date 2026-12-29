@@ -37,5 +37,6 @@ Observation knobs cannot rewrite ground truth.
 | Tuning | `consistentTracking` only (`TUNING_SCENARIOS`) |
 | Hold-out | `underReporting`, `irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError` (`HOLD_OUT_SCENARIOS`) |
 
-Tuning on a hold-out voids that scenario until it is replaced. Phase 2 does not
-tune a filter; the split is frozen so later phases cannot mix accidentally.
+Tuning on a hold-out voids that scenario until it is replaced. Phase 3 baseline
+metrics use `development`, `validation`, and `heldOutEvaluation` only —
+**never** `parameterSelection`. See [phase3-baselines.md](phase3-baselines.md).
