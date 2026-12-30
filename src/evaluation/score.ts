@@ -305,8 +305,11 @@ function scoreBaselineFit(
   const scalePair = alignByDate(predScale, scaleTruth);
   const hasTissueEstimate = BASELINE_HAS_TISSUE_ESTIMATE[fit.name] === true;
   const predictsGoalDate = BASELINE_PREDICTS_GOAL_DATE[fit.name] === true;
+  const identifiable = fit.identifiability === "identifiable";
+  // Gate on identifiability, not impliedMaintenanceKcal. Naive 7700 can
+  // still invert a number when insufficient; that is not a claimed TDEE.
   const tdeeAbsErrorKcal =
-    fit.impliedMaintenanceKcal === null
+    !identifiable || fit.impliedMaintenanceKcal === null
       ? null
       : Math.abs(fit.impliedMaintenanceKcal - series.resolved.trueMaintenanceKcal);
   const trueHit = trueHitDays(series, originDate, goalKg);
@@ -323,7 +326,7 @@ function scoreBaselineFit(
     nScale: pairedCount(scalePair.predicted, scalePair.observed),
     tdeeAbsErrorKcal,
     hitAbsErrorDays: trueHit === null || predHit === null ? null : Math.abs(predHit - trueHit),
-    identifiable: fit.identifiability === "identifiable",
+    identifiable,
     hasTissueEstimate,
     predictsGoalDate,
   };

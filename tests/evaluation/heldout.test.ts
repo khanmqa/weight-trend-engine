@@ -50,6 +50,9 @@ describe("evaluation.evaluate held-out (n = 21)", () => {
     assert.equal(under.engine.identifiability.identifiableCount, 0);
     assert.equal(under.engine.forecast.nHit, 0);
     assert.equal(under.engine.prefix.nTdee, 0);
+    assert.equal(under.baselines.naiveEnergy.identifiability.identifiableCount, 0);
+    assert.equal(under.baselines.naiveEnergy.tdeeAbsErrorKcal, null);
+    assert.equal(under.baselines.naiveEnergy.nTdee, 0);
 
     const pathHit = normal.baselines.linearPath.hitAbsErrorDays;
     const flHit = normal.baselines.firstLast.hitAbsErrorDays;

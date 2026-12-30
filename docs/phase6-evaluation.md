@@ -151,16 +151,18 @@ Prefix **n = 1176** day-pairs (21 × 56). `|TDEE|` is claimed maintenance vs
 | Scenario | EKF tissue RMSE | EKF \|TDEE\| | naive 7700 \|TDEE\| | OLS **scale** RMSE | ident. |
 | --- | --- | --- | --- | --- | --- |
 | Normal logging | **0.232** | 58 kcal (21/21) | 17 kcal (21/21) | 0.013 | **21/21** |
-| Under-reporting | **0.529** | — (0/21) | 325 kcal (0/21 identifiable) | 0.013 | **0/21** |
+| Under-reporting | **0.529** | — (0/21) | — (0/21) | 0.013 | **0/21** |
 | Missed weigh-ins | **0.231** | 58 kcal (20/21) | 18 kcal | 0.013 | **20/21** |
 | Noisy scale | **0.233** | 70 kcal (21/21) | 76 kcal (19/21) | **0.066** | **21/21** |
 
 EKF is the tissue estimator; Phase 3 baselines are **not**. OLS is compared
 on **scale** RMSE, not tissue. Naive 7700 can be closer on point TDEE when
 logs are honest (it inverts the observed scale slope with 7700, not Hall
-density). Under-report: EKF emits **no** point TDEE; naive 7700’s point is
-325 kcal off and is also flagged insufficient. No baseline tissue RMSE is
-shown: none of these predictors estimate FM+FFM.
+density). Under-report: EKF emits **no** point TDEE. Naive 7700 still
+inverts a number (`impliedMaintenanceKcal` non-null) but is flagged
+`insufficient`, so Phase 6 does **not** count TDEE error (`nTdee = 0`,
+error `null` — not 325 kcal). No baseline tissue RMSE is shown: none of
+these predictors estimate FM+FFM.
 
 Prefix 50% tissue bands are **narrower than the bias** on quiet cells
 (coverage 0.20 vs nominal 0.50); 80/95 still cover. That is a retrospective

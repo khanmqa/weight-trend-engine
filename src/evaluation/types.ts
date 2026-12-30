@@ -70,6 +70,7 @@ export interface BaselineScenarioScore {
   nTissuePairs: number;
   hasTissueEstimate: boolean;
   predictsGoalDate: boolean;
+  /** Claimed maintenance vs true. Null when insufficient, even if implied TDEE is non-null. */
   tdeeAbsErrorKcal: number | null;
   nTdee: number;
   hitAbsErrorDays: number | null;

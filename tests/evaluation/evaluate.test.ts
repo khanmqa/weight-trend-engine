@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  EVALUATION_HORIZON_DAYS,
   EVALUATION_METRIC_SCENARIOS,
+  EVALUATION_PREFIX_DAYS,
   dateIntervalVerdict,
   evaluate,
+  evaluationConfig,
+  naiveEnergy,
+  priorsFromResolved,
   seedNamespaceOf,
+  simulatePerson,
 } from "../../src/index.js";
 
 describe("evaluation.evaluate", () => {
@@ -105,6 +111,35 @@ describe("evaluation.evaluate", () => {
     assert.equal(b.movingAverage.hitAbsErrorDays, null);
     assert.equal(b.linearRegression.nHit, 0);
     assert.equal(b.linearRegression.hitAbsErrorDays, null);
+  });
+
+  it("does not count TDEE error when the baseline is insufficient, even if impliedMaintenanceKcal is non-null", () => {
+    const report = evaluate({
+      namespace: "heldOutEvaluation",
+      localSeeds: [1],
+      scenarios: ["systematicUnderReporting"],
+    });
+    const naive = report.scenarios.systematicUnderReporting?.baselines.naiveEnergy;
+    assert.ok(naive);
+    assert.equal(naive.identifiability.identifiableCount, 0);
+    assert.equal(naive.identifiability.insufficientCount, 1);
+    assert.equal(naive.tdeeAbsErrorKcal, null);
+    assert.equal(naive.nTdee, 0);
+
+    const series = simulatePerson(
+      evaluationConfig(
+        "heldOutEvaluation",
+        1,
+        "systematicUnderReporting",
+        EVALUATION_PREFIX_DAYS + EVALUATION_HORIZON_DAYS,
+      ),
+    );
+    const fit = naiveEnergy({
+      observations: series.observations.slice(0, EVALUATION_PREFIX_DAYS),
+      priors: priorsFromResolved(series.resolved),
+    });
+    assert.equal(fit.identifiability, "insufficient");
+    assert.ok(fit.impliedMaintenanceKcal !== null);
   });
 });
 
