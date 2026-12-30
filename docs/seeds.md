@@ -38,9 +38,11 @@ Observation knobs cannot rewrite ground truth.
 | Hold-out | `underReporting`, `irregularWeighIns`, `highWaterFluctuation`, `adaptation`, `combinedError` (`HOLD_OUT_SCENARIOS`) |
 
 Tuning on a hold-out voids that scenario until it is replaced. Phase 3
-baseline metrics, Phase 4 estimator metrics, and Phase 5 forecast metrics
-use `development`, `validation`, and `heldOutEvaluation` only — **never**
-`parameterSelection`. Phase 5 coverage tables use local seeds **1–21** on
-those three namespaces. See [phase3-baselines.md](phase3-baselines.md),
-[phase4-estimator.md](phase4-estimator.md), and
-[phase5-forecaster.md](phase5-forecaster.md).
+baseline metrics, Phase 4 estimator metrics, Phase 5 forecast metrics, and
+Phase 6 `evaluate()` use `development`, `validation`, and `heldOutEvaluation`
+only — **never** `parameterSelection`. Phase 5 coverage tables and Phase 6
+held-out evaluation use local seeds **1–21** on those namespaces. See
+[phase3-baselines.md](phase3-baselines.md),
+[phase4-estimator.md](phase4-estimator.md),
+[phase5-forecaster.md](phase5-forecaster.md), and
+[phase6-evaluation.md](phase6-evaluation.md).

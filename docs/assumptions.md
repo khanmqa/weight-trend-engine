@@ -56,6 +56,21 @@ and not a calibrated probability. No point goal date when the posterior is
 insufficient or \(P\) is unusable. Does not call the simulator.
 See [phase5-forecaster.md](phase5-forecaster.md).
 
+## Evaluation (Phase 6)
+
+`evaluate()` is the central leaderboard. It reads simulator truth independently,
+scores the EKF prefix and the open-loop forecast suffix, and compares both to
+Phase 3 baselines from the **same origin** and the **same true tissue
+crossing**. Daily tissue 50/80/95 coverage and goal-date 50/80/95 coverage
+are **separate**. Truncated date intervals (a null bound) are
+**censored/inconclusive**, not coverage successes. Interval width is reported
+with coverage. Baseline **scale** RMSE is vs true scale; baseline tissue
+RMSE is not reported unless that baseline estimates tissue (Phase 3
+predictors do not). Goal-date error is reported only for predictors that
+emit a date (linear path, first–last, naive 7700 — not OLS or 7-day MA).
+`parameterSelection` seeds throw. See
+[phase6-evaluation.md](phase6-evaluation.md).
+
 ## Dates
 
 Civil `YYYY-MM-DD` with UTC day arithmetic. NutriTrack local-midnight `Date`

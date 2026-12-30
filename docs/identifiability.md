@@ -52,3 +52,13 @@ condition checks, bands are **null** (mean trajectory only) — not a fake
 Gaussian interval. Planned intake is a control, not a biased log inverted
 into a date. Held-out numbers:
 [phase5-forecaster.md](phase5-forecaster.md).
+
+## Phase 6 evaluation
+
+`evaluate()` copies those flags into the leaderboard. Under-report held-out
+cells contribute **no** TDEE error and **no** point hitting-time error
+(`nTdee = 0`, `nHit = 0`). Truncated goal-date intervals are scored
+**censored**, not as coverage successes. OLS and 7-day MA do not predict a
+goal date. Phase 3 baselines are not tissue estimators; their scale RMSE is
+vs true scale, not FM+FFM. Held-out numbers:
+[phase6-evaluation.md](phase6-evaluation.md).

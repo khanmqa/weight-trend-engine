@@ -15,9 +15,12 @@ npm run typecheck
 npx tsx examples/forecast-benchmark.ts
 ```
 
-`evaluation.evaluate` remains a stub (later phase). Pairwise metrics:
-`intervalCoverage` (daily tissue/scale) and `dateIntervalCoverage` (goal
-date). They are **not** interchangeable.
+`evaluation.evaluate` is implemented in Phase 6
+([phase6-evaluation.md](phase6-evaluation.md)). Pairwise metrics in this
+phase: `intervalCoverage` (daily tissue/scale) and `dateIntervalCoverage`
+(goal date, null bound treated as open). Phase 6 **censors** truncated date
+intervals instead of counting them as coverage successes. Daily tissue and
+goal-date coverage are **not** interchangeable.
 
 ## What is propagated
 
@@ -211,7 +214,7 @@ withhold a point date.
 
 ## Not in this phase
 
-- `evaluation.evaluate` combined leaderboard (later)
+- Combined leaderboard — see [phase6-evaluation.md](phase6-evaluation.md)
 - Any Q/R grid on `parameterSelection`
 - NutriTrack UI / adapter
 - A claim of calibrated goal-date probabilities
