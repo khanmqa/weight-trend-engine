@@ -30,3 +30,7 @@ Phase 5 forecast vs linear-path / first–last uses the **same forecast
 origin** and the **same true tissue crossing**. Linear path remaining days
 are planner math from start weight; first–last uses scale slope. See
 [phase5-forecaster.md](phase5-forecaster.md).
+
+Phase 6 `evaluate()` scores EKF + forecast against these baselines on the
+same origin and the same true tissue crossing, with truncated date intervals
+censored. See [phase6-evaluation.md](phase6-evaluation.md).

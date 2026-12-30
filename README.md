@@ -5,10 +5,12 @@ It does not depend on NutriTrack, Expo, React, Supabase, Vercel, HTTP, env
 vars, databases, or AI SDKs. Public API is plain objects in, plain objects out.
 Entirely offline and deterministic given inputs + seed.
 
-**Phase 5 (this release):** open-loop forecast of tissue vs scale from the
-EKF posterior, with 50/80/95 bands (withheld when \(P\) is unusable) and a
-tissue first-passage **approximation** (not a calibrated date probability).
-Compared with Phase 3 linear-path / first–last on held-out seeds.
+**Phase 6 (this release):** `evaluate()` is the central leaderboard. Four
+scenarios, tissue/scale RMSE, TDEE error, bias, date error, identifiability,
+daily tissue 50/80/95 coverage **separate from** date coverage (truncated
+date intervals **censored**, not success), interval width with coverage,
+held-out n = 21 per scenario. EKF/forecaster vs Phase 3 baselines, same
+origin and truth. Never `parameterSelection`.
 
 | Module | Status |
 | --- | --- |
@@ -16,9 +18,9 @@ Compared with Phase 3 linear-path / first–last on held-out seeds.
 | `baselines` | Implemented (Phase 3): 7700 kcal/kg, 7-day MA, OLS, first–last, linear path |
 | `estimator` | Implemented (Phase 4): EKF + RTS, identifiability flags |
 | `forecaster` | Implemented (Phase 5): tissue/scale trajectories + hitting times |
-| `evaluation` | RMSE/MAE + `intervalCoverage` + `dateIntervalCoverage`; `evaluate()` still stub |
+| `evaluation` | Implemented (Phase 6): `evaluate()` leaderboard |
 
-Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md), [`docs/phase3-baselines.md`](docs/phase3-baselines.md), [`docs/phase4-estimator.md`](docs/phase4-estimator.md), [`docs/phase5-forecaster.md`](docs/phase5-forecaster.md).
+Docs: [`docs/assumptions.md`](docs/assumptions.md), [`docs/synthetic-spec.md`](docs/synthetic-spec.md), [`docs/seeds.md`](docs/seeds.md), [`docs/baselines-vs-engine.md`](docs/baselines-vs-engine.md), [`docs/identifiability.md`](docs/identifiability.md), [`docs/phase3-baselines.md`](docs/phase3-baselines.md), [`docs/phase4-estimator.md`](docs/phase4-estimator.md), [`docs/phase5-forecaster.md`](docs/phase5-forecaster.md), [`docs/phase6-evaluation.md`](docs/phase6-evaluation.md).
 
 ## Install and test
 
@@ -30,6 +32,7 @@ npm test
 npm run typecheck
 npx tsx examples/estimator-benchmark.ts
 npx tsx examples/forecast-benchmark.ts
+npx tsx examples/evaluate-benchmark.ts
 ```
 
 Tests use Node’s built-in runner via `tsx --test tests/*/*.test.ts`.
@@ -105,6 +108,24 @@ first-passage approximation, compared against occupancy inversion; neither
 is claimed calibrated without the coverage tables. Same posterior +
 scenario is deterministic. Equations and held-out tables:
 [`docs/phase5-forecaster.md`](docs/phase5-forecaster.md).
+
+## Evaluation
+
+```ts
+import { evaluate } from "@nutritrack/weight-engine";
+
+const report = evaluate({ namespace: "heldOutEvaluation" });
+report.protocol.nSeeds; // 21
+report.scenarios.normalLogging.engine.forecast.tissueRmseKg;
+report.scenarios.normalLogging.engine.forecast.tissueCoverage.coverage80;
+report.scenarios.normalLogging.engine.forecast.dateCoverage.level80.nCensored;
+report.scenarios.systematicUnderReporting.engine.identifiability.identifiableCount; // 0
+```
+
+`evaluate` never uses `parameterSelection`. Daily tissue coverage and
+goal-date coverage are **separate**. Truncated date intervals are
+censored, not counted as covering. Tables:
+[`docs/phase6-evaluation.md`](docs/phase6-evaluation.md).
 
 ## Baselines
 

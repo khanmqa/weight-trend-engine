@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { coverageByLevel, dateIntervalCoverage, evaluate, intervalCoverage, mae, rmse } from "../../src/index.js";
+import {
+  bias,
+  coverageByLevel,
+  dateCoverageByLevel,
+  dateIntervalCoverage,
+  dateIntervalVerdict,
+  intervalCoverage,
+  mae,
+  meanIntervalWidth,
+  rmse,
+} from "../../src/index.js";
 
 describe("point-error metrics", () => {
   it("computes RMSE and MAE, skipping nulls", () => {
@@ -27,9 +37,29 @@ describe("point-error metrics", () => {
     );
     assert.equal(daily.coverage80, 0.5);
     assert.equal(daily.n, 2);
+    assert.equal(daily.meanWidth80, 2);
   });
 
-  it("leaves evaluate() as a later-phase stub", () => {
-    assert.throws(() => evaluate({}, {}), /Phase 6/);
+  it("computes signed bias, skipping nulls", () => {
+    assert.equal(bias([3, null, 1], [0, 99, 1]), 1.5);
+    assert.equal(bias([null], [1]), null);
+  });
+
+  it("pairs interval width with coverage and censors truncated dates", () => {
+    assert.equal(meanIntervalWidth([0, 1], [4, 3]), 3);
+    assert.equal(dateIntervalVerdict(2, null, 5), "censored");
+    const dates = dateCoverageByLevel(
+      [{ loDays: 2, hiDays: 10 }],
+      [{ loDays: 0, hiDays: null }],
+      [{ loDays: null, hiDays: null }],
+      [5],
+    );
+    assert.equal(dates.level50.coverage, 1);
+    assert.equal(dates.level50.nInside, 1);
+    assert.equal(dates.level80.coverage, null);
+    assert.equal(dates.level80.nCensored, 1);
+    assert.equal(dates.level80.nFinite, 0);
+    assert.equal(dates.level95.nInconclusive, 1);
+    assert.equal(dateIntervalCoverage([0], [null], [5]), 1);
   });
 });

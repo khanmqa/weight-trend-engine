@@ -13,7 +13,8 @@ npm run typecheck
 npx tsx examples/estimator-benchmark.ts
 ```
 
-Forecaster (`forecast`) and `evaluation.evaluate` remain stubs (Phase 5).
+Forecaster: [phase5-forecaster.md](phase5-forecaster.md). Combined
+leaderboard: [phase6-evaluation.md](phase6-evaluation.md).
 
 ## State
 
@@ -188,5 +189,5 @@ leakage.
 ## Not in this phase (see later docs)
 
 - Forecaster / hitting-time distribution — implemented in [phase5-forecaster.md](phase5-forecaster.md)
-- `evaluation.evaluate` combined leaderboard (later). `intervalCoverage` is implemented.
+- Combined leaderboard — see [phase6-evaluation.md](phase6-evaluation.md). `intervalCoverage` is implemented.
 - Any Q/R grid on `parameterSelection`

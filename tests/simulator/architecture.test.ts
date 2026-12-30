@@ -55,6 +55,15 @@ describe("architecture constraints", () => {
         const text = readFileSync(file, "utf8");
         for (const other of FEATURES) {
           if (other === feature) continue;
+          if (feature === "evaluation") {
+            const internals = new RegExp(String.raw`from ["']\.\./${other}/(?!index\.js["'])`);
+            assert.equal(
+              internals.test(text),
+              false,
+              `${relative(srcRoot, file)} imports sibling ${other} internals`,
+            );
+            continue;
+          }
           const pattern = new RegExp(`from ["']\\.\\./${other}/`);
           assert.equal(
             pattern.test(text),
