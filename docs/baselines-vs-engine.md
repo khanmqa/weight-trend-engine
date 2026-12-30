@@ -33,4 +33,7 @@ are planner math from start weight; first–last uses scale slope. See
 
 Phase 6 `evaluate()` scores EKF + forecast against these baselines on the
 same origin and the same true tissue crossing, with truncated date intervals
-censored. See [phase6-evaluation.md](phase6-evaluation.md).
+censored. Baseline scale RMSE is vs true scale. Phase 6 does **not** score
+a baseline scale trajectory as tissue. Linear path, first–last, and naive
+7700 predict a goal date; OLS and 7-day MA do not. See
+[phase6-evaluation.md](phase6-evaluation.md).

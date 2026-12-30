@@ -24,7 +24,7 @@ npx tsx examples/evaluate-benchmark.ts
 | --- | --- | --- | --- |
 | EKF prefix | first 56 mornings | `estimate` tissue / scale / claimed TDEE | simulator `groundTruth` |
 | Forecast suffix | next 112 mornings | `forecast` tissue / scale / hitting time | simulator `groundTruth` |
-| Baselines | same prefix, same origin | linear path, first–last, naive 7700, OLS, 7-day MA | same tissue crossing / same prefix truth |
+| Baselines | same prefix, same origin | scale fit vs **true scale**; goal date only if the predictor has a date rule | same origin; date vs true **tissue** crossing |
 
 Truth is never read from estimator internals and never by inverting noisy
 scale. Observations have no `fatMassKg` / `trueTeeKcal` fields.
@@ -89,8 +89,16 @@ reproducible. It is **not** the Phase 6 claim metric.
 
 Hitting quantity is **tissue** (FM+FFM), not scale. Linear-path remaining
 days are planner math from day-0 start weight. First–last uses prefix scale
-slope from the last weigh-in. Both are scored against the same true tissue
-crossing after the forecast origin (last prefix morning).
+slope from the last weigh-in. Naive 7700 extrapolates from its energy-balance
+rate. All three are scored against the same true tissue crossing after the
+forecast origin (last prefix morning). **OLS and 7-day MA do not predict a
+goal date** (`predictsGoalDate: false`, `nHit = 0`).
+
+Phase 3 predictors emit `estimatedScaleKg` only. Phase 6 **does not** report
+baseline tissue RMSE or tissue bias: pairing a scale trajectory with FM+FFM
+would imply a tissue estimate that does not exist. Baseline **scale** RMSE
+vs noiseless true scale is kept. `hasTissueEstimate` is `false` for every
+current baseline.
 
 ## Held-out results (claim set)
 
@@ -114,28 +122,45 @@ are right-truncated at 112 days and are scored as censored.
 
 ### Point hitting-time error vs baselines (same origin)
 
-Normal logging: EKF **5 d** vs linear path **17 d** vs first–last **24 d**.
-Noisy scale: EKF **8.5 d** vs path **17 d** vs first–last **26.6 d**.
+Only predictors that emit a date enter this table. OLS and 7-day MA are
+**not** date predictors — they have no hitting-time error, not a 0-day error.
+
+| Predictor | Predicts a date? | Normal logging \|hit\| d | Noisy scale | Under-report |
+| --- | --- | --- | --- | --- |
+| EKF / forecast | yes, when identifiable | **5** (21/21) | **8.5** (21/21) | — (`nHit = 0`) |
+| linearPath | yes (planner; ignores logs) | 17 | 17 | 17 |
+| firstLast | yes (scale slope from last weigh-in) | 24 | 26.6 | 24 |
+| naiveEnergy | yes (7700 kcal/kg rate) | 4.7 | 6.4 | 30.8 |
+| linearRegression (OLS) | **no** | — | — | — |
+| movingAverage | **no** | — | — | — |
+
 Under-report: EKF withholds the point date (`nHit = 0`); the planner still
-quotes 17 d because it ignores logs.
+quotes 17 d because it ignores logs; naive 7700 still emits a date and is
+**30.8 d** off. Missed weigh-ins (not in the table): EKF **5 d** (nHit=20),
+path 17, first–last 24.8, naive 4.3; OLS / MA still do not predict a date.
+
+Naive 7700’s point date can land close on this honest-log protocol (energy
+rate vs tissue crossing). That is **not** a tissue estimate and is not a
+coverage claim.
 
 ### EKF prefix (retrospective) vs Phase 3
 
 Prefix **n = 1176** day-pairs (21 × 56). `|TDEE|` is claimed maintenance vs
 2200 kcal (`nTdee` identifiable seeds only).
 
-| Scenario | EKF tissue RMSE | EKF \|TDEE\| | naive 7700 \|TDEE\| | OLS scale RMSE | ident. |
+| Scenario | EKF tissue RMSE | EKF \|TDEE\| | naive 7700 \|TDEE\| | OLS **scale** RMSE | ident. |
 | --- | --- | --- | --- | --- | --- |
 | Normal logging | **0.232** | 58 kcal (21/21) | 17 kcal (21/21) | 0.013 | **21/21** |
 | Under-reporting | **0.529** | — (0/21) | 325 kcal (0/21 identifiable) | 0.013 | **0/21** |
 | Missed weigh-ins | **0.231** | 58 kcal (20/21) | 18 kcal | 0.013 | **20/21** |
 | Noisy scale | **0.233** | 70 kcal (21/21) | 76 kcal (19/21) | **0.066** | **21/21** |
 
-EKF still wins on **tissue**. OLS still wins on noisy **scale**. Naive 7700
-can be closer on point TDEE when logs are honest (it inverts the observed
-scale slope with 7700, not Hall density). Under-report: EKF emits **no**
-point TDEE; naive 7700’s point is 325 kcal off and is also flagged
-insufficient.
+EKF is the tissue estimator; Phase 3 baselines are **not**. OLS is compared
+on **scale** RMSE, not tissue. Naive 7700 can be closer on point TDEE when
+logs are honest (it inverts the observed scale slope with 7700, not Hall
+density). Under-report: EKF emits **no** point TDEE; naive 7700’s point is
+325 kcal off and is also flagged insufficient. No baseline tissue RMSE is
+shown: none of these predictors estimate FM+FFM.
 
 Prefix 50% tissue bands are **narrower than the bias** on quiet cells
 (coverage 0.20 vs nominal 0.50); 80/95 still cover. That is a retrospective
@@ -149,9 +174,10 @@ because of open-loop \(Q\).
 3. Daily tissue coverage and goal-date coverage are separate metrics.
 4. Truncated date intervals are censored/inconclusive, not coverage successes.
 5. TDEE error uses claimed maintenance only.
-6. Hitting quantity is tissue. Baselines share the forecast origin and the true tissue crossing.
-7. 7700 kcal/kg and the linear path are Phase 3 baselines, not process physics.
-8. Empty intake is missing data, never 0 kcal.
+6. Hitting quantity is tissue. Date-predicting baselines (linear path, first–last, naive 7700) share the forecast origin and the true tissue crossing. OLS and 7-day MA do not predict a date.
+7. Baseline scale RMSE is vs true scale. Baseline tissue RMSE/bias are omitted unless the predictor has a defensible tissue estimate. Phase 3 predictors do not.
+8. 7700 kcal/kg and the linear path are Phase 3 baselines, not process physics.
+9. Empty intake is missing data, never 0 kcal.
 
 ## Not in this phase
 

@@ -58,5 +58,7 @@ into a date. Held-out numbers:
 `evaluate()` copies those flags into the leaderboard. Under-report held-out
 cells contribute **no** TDEE error and **no** point hitting-time error
 (`nTdee = 0`, `nHit = 0`). Truncated goal-date intervals are scored
-**censored**, not as coverage successes. Held-out numbers:
+**censored**, not as coverage successes. OLS and 7-day MA do not predict a
+goal date. Phase 3 baselines are not tissue estimators; their scale RMSE is
+vs true scale, not FM+FFM. Held-out numbers:
 [phase6-evaluation.md](phase6-evaluation.md).

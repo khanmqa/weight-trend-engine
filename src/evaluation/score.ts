@@ -68,7 +68,32 @@ export interface SeedBaselineScore {
   tdeeAbsErrorKcal: number | null;
   hitAbsErrorDays: number | null;
   identifiable: boolean;
+  /** True only if the predictor emits FM+FFM, not a scale trajectory. */
+  hasTissueEstimate: boolean;
+  /** True if the predictor extrapolates a goal date (path, first–last, 7700). */
+  predictsGoalDate: boolean;
 }
+
+/**
+ * Phase 3 predictors emit `estimatedScaleKg` only. Scoring that series
+ * against tissue truth would imply a tissue estimate that does not exist.
+ */
+const BASELINE_HAS_TISSUE_ESTIMATE: Record<string, boolean> = {
+  naiveEnergy: false,
+  movingAverage: false,
+  linearRegression: false,
+  firstLast: false,
+  linearPath: false,
+};
+
+/** OLS and 7-day MA have no hitting-time rule. The others do. */
+const BASELINE_PREDICTS_GOAL_DATE: Record<string, boolean> = {
+  naiveEnergy: true,
+  movingAverage: false,
+  linearRegression: false,
+  firstLast: true,
+  linearPath: true,
+};
 
 function personOf(series: SimulatedSeries): PersonPriors {
   const r = series.resolved;
@@ -271,32 +296,36 @@ function scoreBaselineFit(
   hitDays: (fit: BaselineFit) => number | null,
 ): SeedBaselineScore {
   const prefixTruth = series.groundTruth.slice(0, prefixDays);
-  const tissueTruth = new Map(prefixTruth.map((d) => [d.date, d.tissueMassKg]));
   const scaleTruth = new Map(prefixTruth.map((d) => [d.date, d.scaleWeightKg]));
   const predScale = new Map(
     fit.estimates
       .filter((e) => e.estimatedScaleKg !== null)
       .map((e) => [e.date, e.estimatedScaleKg as number]),
   );
-  const tissuePair = alignByDate(predScale, tissueTruth);
   const scalePair = alignByDate(predScale, scaleTruth);
+  const hasTissueEstimate = BASELINE_HAS_TISSUE_ESTIMATE[fit.name] === true;
+  const predictsGoalDate = BASELINE_PREDICTS_GOAL_DATE[fit.name] === true;
   const tdeeAbsErrorKcal =
     fit.impliedMaintenanceKcal === null
       ? null
       : Math.abs(fit.impliedMaintenanceKcal - series.resolved.trueMaintenanceKcal);
   const trueHit = trueHitDays(series, originDate, goalKg);
-  const predHit = hitDays(fit);
+  const predHit = predictsGoalDate ? hitDays(fit) : null;
   return {
     name: fit.name,
-    tissueRmseKg: rmse(tissuePair.predicted, tissuePair.observed),
+    // Scale-only predictors are not tissue estimators. Do not pair
+    // `estimatedScaleKg` with tissue truth.
+    tissueRmseKg: null,
     scaleRmseKg: rmse(scalePair.predicted, scalePair.observed),
-    tissueBiasKg: bias(tissuePair.predicted, tissuePair.observed),
+    tissueBiasKg: null,
     scaleBiasKg: bias(scalePair.predicted, scalePair.observed),
-    nTissue: pairedCount(tissuePair.predicted, tissuePair.observed),
+    nTissue: 0,
     nScale: pairedCount(scalePair.predicted, scalePair.observed),
     tdeeAbsErrorKcal,
     hitAbsErrorDays: trueHit === null || predHit === null ? null : Math.abs(predHit - trueHit),
     identifiable: fit.identifiability === "identifiable",
+    hasTissueEstimate,
+    predictsGoalDate,
   };
 }
 

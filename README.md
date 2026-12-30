@@ -10,7 +10,9 @@ scenarios, tissue/scale RMSE, TDEE error, bias, date error, identifiability,
 daily tissue 50/80/95 coverage **separate from** date coverage (truncated
 date intervals **censored**, not success), interval width with coverage,
 held-out n = 21 per scenario. EKF/forecaster vs Phase 3 baselines, same
-origin and truth. Never `parameterSelection`.
+origin and truth. Baseline scale RMSE vs true scale; baseline tissue RMSE
+only if that predictor estimates tissue (Phase 3 ones do not). Goal-date
+error only for predictors that emit a date. Never `parameterSelection`.
 
 | Module | Status |
 | --- | --- |
@@ -120,11 +122,18 @@ report.scenarios.normalLogging.engine.forecast.tissueRmseKg;
 report.scenarios.normalLogging.engine.forecast.tissueCoverage.coverage80;
 report.scenarios.normalLogging.engine.forecast.dateCoverage.level80.nCensored;
 report.scenarios.systematicUnderReporting.engine.identifiability.identifiableCount; // 0
+report.scenarios.normalLogging.baselines.linearRegression.scaleRmseKg;
+report.scenarios.normalLogging.baselines.linearRegression.hasTissueEstimate; // false
+report.scenarios.normalLogging.baselines.linearRegression.predictsGoalDate; // false
+report.scenarios.normalLogging.baselines.linearPath.predictsGoalDate; // true
 ```
 
 `evaluate` never uses `parameterSelection`. Daily tissue coverage and
 goal-date coverage are **separate**. Truncated date intervals are
-censored, not counted as covering. Tables:
+censored, not counted as covering. Baseline scale RMSE is vs true scale;
+baseline tissue RMSE is omitted unless that predictor estimates tissue
+(Phase 3 ones do not). Linear path / first–last / naive 7700 predict a
+goal date; OLS and 7-day MA do not. Tables:
 [`docs/phase6-evaluation.md`](docs/phase6-evaluation.md).
 
 ## Baselines

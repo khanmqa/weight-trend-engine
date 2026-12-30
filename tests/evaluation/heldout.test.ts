@@ -57,5 +57,26 @@ describe("evaluation.evaluate held-out (n = 21)", () => {
     assert.ok(ekfHit !== null && pathHit !== null && flHit !== null);
     assert.ok(ekfHit < pathHit, `EKF hit ${ekfHit} vs path ${pathHit}`);
     assert.ok(ekfHit < flHit, `EKF hit ${ekfHit} vs first-last ${flHit}`);
+
+    assert.equal(normal.baselines.linearPath.predictsGoalDate, true);
+    assert.equal(normal.baselines.firstLast.predictsGoalDate, true);
+    assert.equal(normal.baselines.naiveEnergy.predictsGoalDate, true);
+    assert.equal(normal.baselines.movingAverage.predictsGoalDate, false);
+    assert.equal(normal.baselines.linearRegression.predictsGoalDate, false);
+    assert.equal(normal.baselines.movingAverage.hitAbsErrorDays, null);
+    assert.equal(normal.baselines.linearRegression.hitAbsErrorDays, null);
+    assert.equal(normal.baselines.movingAverage.nHit, 0);
+    assert.equal(normal.baselines.linearRegression.nHit, 0);
+
+    for (const cell of Object.values(report.scenarios)) {
+      for (const score of Object.values(cell.baselines)) {
+        assert.equal(score.hasTissueEstimate, false, `${cell.scenario} ${score.name} tissue estimate`);
+        assert.equal(score.tissueRmseKg, null, `${cell.scenario} ${score.name} tissue RMSE`);
+        assert.equal(score.tissueBiasKg, null, `${cell.scenario} ${score.name} tissue bias`);
+        assert.equal(score.nTissuePairs, 0, `${cell.scenario} ${score.name} nTissue`);
+        assert.ok(score.scaleRmseKg !== null, `${cell.scenario} ${score.name} scale RMSE`);
+        assert.ok(score.nScalePairs > 0, `${cell.scenario} ${score.name} nScale`);
+      }
+    }
   });
 });

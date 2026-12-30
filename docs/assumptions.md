@@ -64,7 +64,11 @@ Phase 3 baselines from the **same origin** and the **same true tissue
 crossing**. Daily tissue 50/80/95 coverage and goal-date 50/80/95 coverage
 are **separate**. Truncated date intervals (a null bound) are
 **censored/inconclusive**, not coverage successes. Interval width is reported
-with coverage. `parameterSelection` seeds throw. See
+with coverage. Baseline **scale** RMSE is vs true scale; baseline tissue
+RMSE is not reported unless that baseline estimates tissue (Phase 3
+predictors do not). Goal-date error is reported only for predictors that
+emit a date (linear path, first–last, naive 7700 — not OLS or 7-day MA).
+`parameterSelection` seeds throw. See
 [phase6-evaluation.md](phase6-evaluation.md).
 
 ## Dates

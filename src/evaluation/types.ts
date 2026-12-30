@@ -52,8 +52,24 @@ export interface EngineScenarioScore {
   identifiability: IdentifiabilityScore;
 }
 
-export interface BaselineScenarioScore extends PointErrorScore {
+/**
+ * Phase 3 baselines emit `estimatedScaleKg` only. Tissue RMSE/bias are
+ * populated only when `hasTissueEstimate` is true — never by pairing a
+ * scale trajectory with tissue truth. Goal-date error is populated only
+ * when `predictsGoalDate` is true (linear path, first–last, naive 7700).
+ * OLS and 7-day MA do not predict a date.
+ */
+export interface BaselineScenarioScore {
   name: string;
+  scaleRmseKg: number | null;
+  scaleBiasKg: number | null;
+  nScalePairs: number;
+  /** Null unless this baseline has a defensible FM+FFM estimate. */
+  tissueRmseKg: number | null;
+  tissueBiasKg: number | null;
+  nTissuePairs: number;
+  hasTissueEstimate: boolean;
+  predictsGoalDate: boolean;
   tdeeAbsErrorKcal: number | null;
   nTdee: number;
   hitAbsErrorDays: number | null;
@@ -88,6 +104,8 @@ export interface EvaluationProtocol {
   sameOrigin: true;
   trueCrossing: "tissue";
   dateTruncation: "censored";
+  /** Baseline tissue RMSE is omitted unless the predictor estimates tissue. */
+  baselineTissue: "onlyWhenEstimated";
   assumptions: readonly string[];
 }
 

@@ -20,6 +20,7 @@ describe("evaluation.evaluate", () => {
     assert.equal(report.protocol.phase, 6);
     assert.equal(report.protocol.namespace, "heldOutEvaluation");
     assert.equal(report.protocol.dateTruncation, "censored");
+    assert.equal(report.protocol.baselineTissue, "onlyWhenEstimated");
     assert.equal(report.protocol.hittingQuantity, "tissue");
     assert.equal(report.protocol.sameOrigin, true);
     assert.equal(report.protocol.trueCrossing, "tissue");
@@ -40,6 +41,8 @@ describe("evaluation.evaluate", () => {
       assert.ok(cell.baselines.linearPath.nScalePairs > 0);
       assert.ok(cell.baselines.firstLast.nScalePairs > 0);
       assert.ok(cell.baselines.naiveEnergy.nScalePairs > 0);
+      assert.ok(cell.baselines.linearRegression.nScalePairs > 0);
+      assert.ok(cell.baselines.movingAverage.nScalePairs > 0);
     }
     assert.equal(report.scenarios.systematicUnderReporting?.engine.identifiability.identifiableCount, 0);
     assert.equal(report.scenarios.normalLogging?.engine.identifiability.identifiableCount, 1);
@@ -70,6 +73,38 @@ describe("evaluation.evaluate", () => {
     assert.ok(tissue.n > 50);
     assert.ok(dates.nObserved <= cell.nSeeds);
     assert.notEqual(tissue.n, dates.level80.nFinite + dates.level80.nCensored + dates.level80.nInconclusive);
+  });
+
+  it("does not report tissue RMSE for scale-only baselines, and labels which predict a date", () => {
+    const report = evaluate({
+      namespace: "heldOutEvaluation",
+      localSeeds: [1],
+      scenarios: ["normalLogging"],
+    });
+    const b = report.scenarios.normalLogging?.baselines;
+    assert.ok(b);
+    const names = ["naiveEnergy", "movingAverage", "linearRegression", "firstLast", "linearPath"] as const;
+    for (const name of names) {
+      const score = b[name];
+      assert.equal(score.hasTissueEstimate, false, `${name} hasTissueEstimate`);
+      assert.equal(score.tissueRmseKg, null, `${name} tissue RMSE`);
+      assert.equal(score.tissueBiasKg, null, `${name} tissue bias`);
+      assert.equal(score.nTissuePairs, 0, `${name} nTissue`);
+      assert.ok(score.scaleRmseKg !== null, `${name} scale RMSE`);
+      assert.ok(score.nScalePairs > 0, `${name} nScale`);
+    }
+    assert.equal(b.linearPath.predictsGoalDate, true);
+    assert.equal(b.firstLast.predictsGoalDate, true);
+    assert.equal(b.naiveEnergy.predictsGoalDate, true);
+    assert.equal(b.movingAverage.predictsGoalDate, false);
+    assert.equal(b.linearRegression.predictsGoalDate, false);
+    assert.ok(b.linearPath.nHit > 0 && b.linearPath.hitAbsErrorDays !== null);
+    assert.ok(b.firstLast.nHit > 0 && b.firstLast.hitAbsErrorDays !== null);
+    assert.ok(b.naiveEnergy.nHit > 0 && b.naiveEnergy.hitAbsErrorDays !== null);
+    assert.equal(b.movingAverage.nHit, 0);
+    assert.equal(b.movingAverage.hitAbsErrorDays, null);
+    assert.equal(b.linearRegression.nHit, 0);
+    assert.equal(b.linearRegression.hitAbsErrorDays, null);
   });
 });
 

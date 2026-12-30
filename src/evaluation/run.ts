@@ -36,7 +36,8 @@ const ASSUMPTIONS = [
   "Daily tissue 50/80/95 coverage and goal-date 50/80/95 coverage are separate metrics.",
   "Truncated date intervals (a null bound) are censored/inconclusive, not coverage successes.",
   "TDEE error uses claimed maintenance only; insufficient runs contribute no TDEE error.",
-  "Hitting quantity is tissue (FM+FFM). Baselines are scored from the same forecast origin against the same true tissue crossing.",
+  "Hitting quantity is tissue (FM+FFM). Baselines that predict a date (linear path, first–last, naive 7700) are scored from the same forecast origin against the same true tissue crossing. OLS and 7-day MA do not predict a date.",
+  "Baseline scale RMSE is vs true scale. Baseline tissue RMSE/bias are reported only when that baseline has a defensible tissue estimate. Phase 3 predictors emit estimatedScaleKg only; they are not tissue estimators.",
   "7700 kcal/kg and the linear path are Phase 3 baselines, not process physics.",
   "Empty intake is missing data, never 0 kcal.",
 ] as const;
@@ -144,20 +145,30 @@ function aggregateBaseline(name: string, seeds: readonly SeedBaselineScore[]): B
     : seeds.every((s) => !s.identifiable)
       ? "insufficient"
       : null;
+  const hasTissueEstimate = seeds.length > 0 && seeds.every((s) => s.hasTissueEstimate);
+  const predictsGoalDate = seeds.length > 0 && seeds.every((s) => s.predictsGoalDate);
+  const scale = pointErrors(
+    seeds.map((s) => s.tissueRmseKg),
+    seeds.map((s) => s.scaleRmseKg),
+    seeds.map((s) => s.tissueBiasKg),
+    seeds.map((s) => s.scaleBiasKg),
+    seeds.map((s) => s.nTissue),
+    seeds.map((s) => s.nScale),
+  );
   return {
     name,
-    ...pointErrors(
-      seeds.map((s) => s.tissueRmseKg),
-      seeds.map((s) => s.scaleRmseKg),
-      seeds.map((s) => s.tissueBiasKg),
-      seeds.map((s) => s.scaleBiasKg),
-      seeds.map((s) => s.nTissue),
-      seeds.map((s) => s.nScale),
-    ),
+    scaleRmseKg: scale.scaleRmseKg,
+    scaleBiasKg: scale.scaleBiasKg,
+    nScalePairs: scale.nScalePairs,
+    tissueRmseKg: hasTissueEstimate ? scale.tissueRmseKg : null,
+    tissueBiasKg: hasTissueEstimate ? scale.tissueBiasKg : null,
+    nTissuePairs: hasTissueEstimate ? scale.nTissuePairs : 0,
+    hasTissueEstimate,
+    predictsGoalDate,
     tdeeAbsErrorKcal: meanOf(seeds.map((s) => s.tdeeAbsErrorKcal)),
     nTdee: seeds.filter((s) => s.tdeeAbsErrorKcal !== null).length,
-    hitAbsErrorDays: meanOf(seeds.map((s) => s.hitAbsErrorDays)),
-    nHit: seeds.filter((s) => s.hitAbsErrorDays !== null).length,
+    hitAbsErrorDays: predictsGoalDate ? meanOf(seeds.map((s) => s.hitAbsErrorDays)) : null,
+    nHit: predictsGoalDate ? seeds.filter((s) => s.hitAbsErrorDays !== null).length : 0,
     identifiability: identScore(seeds.map((s) => s.identifiable)),
     identifiabilityStatus: lastStatus,
   };
@@ -193,6 +204,7 @@ export function evaluate(request: EvaluateRequest = {}): EvaluationReport {
     sameOrigin: true,
     trueCrossing: "tissue",
     dateTruncation: "censored",
+    baselineTissue: "onlyWhenEstimated",
     assumptions: ASSUMPTIONS,
   };
 
